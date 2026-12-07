@@ -137,10 +137,10 @@
   /* ---------- deneme sınavı ---------- */
   const sureYaz = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return `${m}:${String(s).padStart(2, '0')}`; };
   function denemeGiris() {
-    $('#ana').innerHTML = `<article class="kagit giris"><h2>Deneme sınavı</h2><p>Final biçiminde, karışık konulardan <b>10 çoktan seçmeli soru</b>. Süre <b>30 dakika</b>. Sorular arasında gidip gelebilirsiniz; doğru cevaplar ve çözümler sınav bittiğinde açılır.</p><p>Her denemede sorular yeniden üretilir: sayılar, değişkenler, birimler ve seçeneklerin yeri değişir.</p><div class="araclar"><button type="button" class="ana" id="basla">Sınavı başlat</button></div></article>`;
+    $('#ana').innerHTML = `<article class="kagit giris"><h2>Deneme sınavı</h2><p>Final biçiminde, karışık konulardan <b>15 çoktan seçmeli soru</b>. Süre <b>45 dakika</b>. Sorular arasında gidip gelebilirsiniz; doğru cevaplar ve çözümler sınav bittiğinde açılır.</p><p>Her denemede sorular yeniden üretilir: sayılar, değişkenler, birimler ve seçeneklerin yeri değişir.</p><div class="araclar"><button type="button" class="ana" id="basla">Sınavı başlat</button></div></article>`;
     $('#basla').onclick = () => {
-      const ks = shuffle(MODS.deneme.konular).slice(0, 10);
-      den = { q: ks.map(k => S.uret(k, true)).filter(Boolean), c: {}, i: 0, bitti: false, son: Date.now() + 30 * 60000 };
+      const ks = shuffle(MODS.deneme.konular).slice(0, 15);
+      den = { q: ks.map(k => S.uret(k, true)).filter(Boolean), c: {}, i: 0, bitti: false, son: Date.now() + 45 * 60000 };
       den.t = setInterval(() => { const kal = den.son - Date.now(); const el = $('#sure'); if (el) el.textContent = sureYaz(kal); if (kal <= 0) denemeBitir(); }, 1000);
       denemeSoru();
     };
