@@ -725,6 +725,7 @@
       const A = c.v.map(val), Bv = A.slice(); const k = sample(c.v.map((_, i) => i), Math.random() < 0.5 ? 1 : 2);
       k.forEach(i => { let nv; do { nv = val(c.v[i]); } while (nv === A[i]); Bv[i] = nv; });
       const fark = sum(c.v.map((v, i) => v.b * (Bv[i] - A[i])));
+      if (Math.abs(fark) < 1e-6) return G.coklu();
       const ozell = arr => c.v.map((v, i) => `${low(v.ad)} ${f(arr[i], 4)} ${v.u}`).join(', ');
       const diag = [{ v: fark + c.b0, m: 'İki kişi arasındaki farkta sabit terim birbirini götürür.', y: 'Farkta sabiti ekleme' }, { v: -fark, m: 'Farkın yönünü ters aldınız.', y: 'Fark hesabında yön hatası' }, { v: sum(c.v.map((v, i) => v.b * Bv[i])), m: 'Bu B’nin tahmininin sabit hariç kısmı; A’nın tahminini çıkarmalısınız.', y: 'Fark ile düzeyi karıştırma' }];
       if (k.length > 1) diag.push({ v: c.v[k[0]].b * (Bv[k[0]] - A[k[0]]), m: 'Yalnız bir değişkendeki farkı hesaba kattınız; iki değişken farklı.', y: 'Değişkenlerden birini atlama' });
@@ -736,6 +737,7 @@
         olcer: 'Çoklu regresyonda “diğer değişkenler sabitken” fikrini fark hesabıyla somutlaştırabilme.' };
     }
     const A = c.v.map(val); const y = c.b0 + sum(c.v.map((v, i) => v.b * A[i]));
+    if (Math.abs(y) < 1e-6) return G.coklu();
     return { konu: 'coklu', kok: `<p>Aşağıdaki model tahmin edilmiştir:</p><p class="eq">${eq}</p>${birim}<p>${c.v.map((v, i) => `${low(v.ad)} ${f(A[i], 4)} ${v.u}`).join(', ')} olan bir gözlem için tahmini ${low(c.y)} kaçtır?</p>`,
       sayi: [{ e: 'Tahmini ' + low(c.y) + ', ' + c.yb, c: y, d: c.d, tol: Math.pow(10, -c.d), diag: [{ v: y - c.b0, m: 'Sabit terimi eklemeyi unuttunuz.', y: 'Sabit terimi unutma' }, { v: c.b0 + sum(c.v.map((v, i) => Math.abs(v.b) * A[i])), m: 'Negatif katsayıların işaretini dikkate almadınız.', y: 'İşaret hatası' }] }],
       adim: [{ b: '1. Her değişkenin katkısı', h: c.v.map((v, i) => `<span class="f">${f(v.b, 4)} · ${f(A[i], 4)} = ${f(v.b * A[i], 4)}</span>`).join('<br>') }, { b: '2. Sabit ile toplayın', h: `<span class="f">${f(c.b0, 4)} + (${c.v.map((v, i) => f(v.b * A[i], 4)).join(') + (')}) = <span class="hl">${f(y, c.d)} ${c.yb}</span></span>` }],
