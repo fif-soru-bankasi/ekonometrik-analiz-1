@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekonometrik Analiz I Hazırlık</title>
+<meta name="description" content="Ekonometrik Analiz I dersi için her açılışta yenilenen, adım adım çözümlü çalışma soruları ve etkileşimli laboratuvarlar.">
+<style>
+:root{
+  --bg:#f5f4ef; --card:#ffffff; --ink:#1c1c1a; --muted:#686761; --line:#e2e0d8;
+  --accent:#1f5f8b; --accent-soft:#e7f0f7; --ok:#2b7a4b; --ok-soft:#e4f2e9;
+  --bad:#b23f2c; --bad-soft:#f8e6e2; --hl:#fff1bf; --c3:#8a5a00; --c3-soft:#fbf0dc;
+  --chip:#efede6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141413; --card:#1e1e1c; --ink:#ebeae4; --muted:#a09e97; --line:#34332f;
+    --accent:#72b2e0; --accent-soft:#1c2c39; --ok:#6cc48e; --ok-soft:#1a2d21;
+    --bad:#ea8c78; --bad-soft:#3b211c; --hl:#4b3f10; --c3:#e0b35a; --c3-soft:#382c14;
+    --chip:#2a2926;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 80px}
+header.top{margin-bottom:14px}
+header.top h1{font-size:21px;margin:0 0 2px;letter-spacing:-.01em}
+header.top p{margin:0;color:var(--muted);font-size:14px}
+nav.modes{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+nav.modes button{border-radius:999px;padding:7px 14px;font-size:14px}
+nav.modes button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:14px;color:var(--muted)}
+select{font:inherit;font-size:14px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px}
+.qhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--chip);color:var(--muted)}
+.chip.k{background:var(--accent-soft);color:var(--accent)}
+.stem{font-size:16.5px}
+.stem p{margin:0 0 10px}
+.stmts{margin:8px 0 12px;padding:0;list-style:none}
+.stmts li{padding:4px 0 4px 34px;position:relative}
+.stmts li b.rn{position:absolute;left:0;width:30px;color:var(--accent)}
+.eq{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:18px;background:var(--chip);padding:8px 12px;border-radius:8px;display:inline-block;margin:4px 0 10px;max-width:100%;overflow-x:auto}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;line-height:1.45}
+.opt:hover{border-color:var(--accent)}
+.opt .l{font-weight:700;color:var(--muted);min-width:22px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt .why{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.opt.right .why{color:var(--ok)} .opt.wrong .why{color:var(--bad)}
+.nums{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.nrow label{display:block;font-weight:600;margin-bottom:4px}
+.nrow .in{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:170px;font-variant-numeric:tabular-nums}
+.fb{margin-top:6px;padding:8px 12px;border-radius:8px;font-size:15px}
+.fb.ok{background:var(--ok-soft);color:var(--ok)} .fb.bad{background:var(--bad-soft);color:var(--bad)}
+button{font:inherit;cursor:pointer;border-radius:9px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.primary{color:#0c1a25}}
+button:disabled{opacity:.45;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.olcer{margin-top:14px;font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.steps-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.dots{display:flex;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .3s}
+.dot.on{background:var(--accent)}
+.step{display:none;padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;margin-bottom:10px;animation:in .45s ease;overflow-x:auto}
+.step.shown{display:block}
+.step h3{margin:0 0 6px;font-size:15px;color:var(--accent)}
+.f{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:17px;white-space:nowrap}
+.hl{background:var(--hl);border-radius:4px;padding:0 3px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+table.t{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14.5px;margin:6px 0}
+table.t th,table.t td{border:1px solid var(--line);padding:4px 10px;text-align:right}
+table.t th{background:var(--chip);font-weight:600;text-align:center}
+table.t td.l{text-align:left}
+table.t tr.sum td{font-weight:700;background:var(--chip)}
+.tblwrap{overflow-x:auto;max-width:100%}
+.fig{margin:8px 0 6px;max-width:100%}
+.fig svg{display:block;width:100%;height:auto;touch-action:none}
+svg .ax{stroke:var(--muted);stroke-width:1}
+svg .gr{stroke:var(--line);stroke-width:1}
+svg text{fill:var(--muted);font-size:12px;font-family:inherit}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.toggles{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.toggles button{font-size:13px;padding:5px 10px}
+.toggles button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.meter{display:grid;grid-template-columns:52px 1fr 76px;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.meter .track{height:14px;background:var(--chip);border-radius:7px;overflow:hidden}
+.meter .fill{height:100%;border-radius:7px;transition:width .15s}
+.big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.tasks{list-style:none;padding:0;margin:8px 0 0}
+.tasks li{padding:6px 0 6px 30px;position:relative;font-size:15px}
+.tasks li::before{content:"○";position:absolute;left:4px;color:var(--muted);font-size:18px;line-height:1.3}
+.tasks li.done::before{content:"✓";color:var(--ok)}
+.tasks li.done{color:var(--ok)}
+.karne table{width:100%}
+.karne td.l{text-align:left}
+.muted{color:var(--muted)}
+.res-list{display:flex;flex-direction:column;gap:6px}
+.res-item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--card);color:var(--ink);font:inherit;text-align:left}
+.res-item.ok{border-left:4px solid var(--ok)} .res-item.no{border-left:4px solid var(--bad)}
+.timer{font-variant-numeric:tabular-nums;font-weight:600}
+footer{color:var(--muted);font-size:13px;margin-top:24px}
+@media (max-width:560px){.stem{font-size:16px}.eq{font-size:16px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Ekonometrik Analiz I · Sınava Hazırlık</h1>
+    <p>Sorular her seferinde yeni sayılar, yeni bağlamlar ve yeni şık sıralarıyla üretilir. Amaç ezber değil, anlamak.</p>
+  </header>
+  <nav class="modes" id="modes"></nav>
+  <div class="bar" id="bar"></div>
+  <main id="main"></main>
+  <footer>Kısaltmalar: AKT açıklanan kareler toplamı, KKT kalıntı kareler toplamı, TKT toplam kareler toplamı, R² belirlilik katsayısı. İlerlemeniz yalnız bu tarayıcıda saklanır.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ============ yardımcılar ============ */
+const $=s=>document.querySelector(s);
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sample=(a,k)=>shuffle(a).slice(0,k);
+const sum=a=>a.reduce((s,v)=>s+v,0);
+const mean=a=>sum(a)/a.length;
+const rnd=(x,d)=>{const p=Math.pow(10,d);return Math.round(x*p)/p;};
+const f=(x,d=2)=>{if(Math.abs(x)<1e-12)x=0;return rnd(x,d).toLocaleString('tr-TR',{maximumFractionDigits:d});};
+const fd=(x,d=2)=>{if(Math.abs(x)<1e-12)x=0;return x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const sg=x=>x<0?'−':'+';
+const neg=x=>x<0?'−'+f(-x,4):f(x,4);
+const low=s=>s.charAt(0).toLocaleLowerCase('tr-TR')+s.slice(1);
+const up=s=>s.charAt(0).toLocaleUpperCase('tr-TR')+s.slice(1);
+const L='abcde';
+const parseNum=s=>{
+  if(s==null)return NaN; s=String(s).replace(/[\s₺%]/g,'').replace(/[−–]/g,'-');
+  if(!s)return NaN;
+  if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if((s.match(/\./g)||[]).length>1||/^\-?\d{1,3}\.\d{3}$/.test(s)) s=s.replace(/\./g,'');
+  return parseFloat(s);
+};
+const B0='β̂<sub>0</sub>', B1='β̂<sub>1</sub>', B2='β̂<sub>2</sub>';
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+
+/* ============ seçenek kurucu ============ */
+// items: [{t, d:true/false, n:'açıklama', y:'yanılgı adı'}]; tam 5 farklı seçenek döndürür
+function opts(correct, wrongs, fill){
+  const seen=new Set([correct.t]); const out=[{...correct,d:true}];
+  for(const w of wrongs){ if(out.length>=5)break; if(!w||seen.has(w.t))continue; seen.add(w.t); out.push({...w,d:false}); }
+  let guard=0;
+  while(out.length<5 && fill && guard++<200){ const w=fill(); if(w&&!seen.has(w.t)){seen.add(w.t);out.push({...w,d:false});} }
+  return shuffle(out);
+}
+// sayısal doğru cevap etrafında seçenek
+function numOpts(c, d, diags, unit=''){
+  const u=unit?' '+unit:'';
+  const correct={t:fd(c,d)+u, n:'Doğru.'};
+  const wr=(diags||[]).filter(g=>isFinite(g.v)&&Math.abs(g.v-c)>Math.pow(10,-d)/2).map(g=>({t:fd(g.v,d)+u,n:g.m,y:g.y}));
+  const fill=()=>{const k=pick([0.5,0.75,0.8,1.25,1.5,2,-1,0.9,1.1,1.2]);const v=c*k+(c===0?pick([1,-1,2]):0);return {t:fd(v,d)+u,n:'Bu değer doğru hesaptan çıkmıyor. Adım adım çözümü inceleyin.'};};
+  return opts(correct, wr, fill);
+}
+// I / II / III önermeli seçenekler
+const KOMB=[[0],[1],[2],[0,1],[0,2],[1,2],[0,1,2]];
+const kombAd=k=>k.length===1?'Yalnız '+['I','II','III'][k[0]]:k.length===3?'I, II ve III':['I','II','III'][k[0]]+' ve '+['I','II','III'][k[1]];
+function onermeOpts(dogru){ // dogru: [true,false,true]
+  const ci=dogru.map((v,i)=>v?i:-1).filter(i=>i>=0);
+  const cAd=kombAd(ci);
+  const others=sample(KOMB.filter(k=>kombAd(k)!==cAd),4).map(k=>{
+    const fazla=k.filter(i=>!dogru[i]).map(i=>['I','II','III'][i]);
+    const eksik=ci.filter(i=>!k.includes(i)).map(i=>['I','II','III'][i]);
+    let m=[]; if(fazla.length)m.push(fazla.join(' ve ')+' yanlış bir ifade'); if(eksik.length)m.push(eksik.join(' ve ')+' de doğru');
+    return {t:kombAd(k),n:up(m.join('; '))+'.',y:'Önerme değerlendirme'};
+  });
+  return opts({t:cAd,n:'Doğru.'},others);
+}
+
+/* ============ çizim ============ */
+function plot(o){
+  const W=o.w||600,H=o.h||360,pl=58,pr=16,pt=18,pb=46;
+  const X=x=>pl+(x-o.xmin)/(o.xmax-o.xmin)*(W-pl-pr);
+  const Y=y=>H-pb-(y-o.ymin)/(o.ymax-o.ymin)*(H-pt-pb);
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${o.aria||'Serpilme diyagramı'}">`;
+  if(o.gx){for(let x=o.xmin;x<=o.xmax+1e-9;x+=o.gx){s+=`<line class="gr" x1="${X(x)}" y1="${pt}" x2="${X(x)}" y2="${H-pb}"/>`;s+=`<text x="${X(x)}" y="${H-pb+16}" text-anchor="middle">${f(x,2)}</text>`;}}
+  if(o.gy){for(let y=o.ymin;y<=o.ymax+1e-9;y+=o.gy){s+=`<line class="gr" x1="${pl}" y1="${Y(y)}" x2="${W-pr}" y2="${Y(y)}"/>`;s+=`<text x="${pl-6}" y="${Y(y)+4}" text-anchor="end">${o.noYnum?'':f(y,2)}</text>`;}}
+  s+=`<line class="ax" x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}"/><line class="ax" x1="${pl}" y1="${pt}" x2="${pl}" y2="${H-pb}"/>`;
+  if(o.xlab)s+=`<text x="${(pl+W-pr)/2}" y="${H-8}" text-anchor="middle" style="font-size:13px">${o.xlab}</text>`;
+  if(o.ylab)s+=`<text x="14" y="${(pt+H-pb)/2}" text-anchor="middle" transform="rotate(-90 14 ${(pt+H-pb)/2})" style="font-size:13px">${o.ylab}</text>`;
+  s+=`<clipPath id="cp${o.id||''}"><rect x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}"/></clipPath><g clip-path="url(#cp${o.id||''})">`;
+  const L0=o.line;
+  if(o.mean!=null&&o.showMean!==false)s+=`<line x1="${pl}" y1="${Y(o.mean)}" x2="${W-pr}" y2="${Y(o.mean)}" stroke="var(--c3)" stroke-dasharray="6 5" stroke-width="1.6"/>`;
+  if(o.squares&&L0){o.pts.forEach(([x,y])=>{const yh=L0.b0+L0.b1*x;const a=Y(y),b=Y(yh);const side=Math.abs(a-b);const top=Math.min(a,b);s+=`<rect x="${X(x)}" y="${top}" width="${side}" height="${side}" fill="var(--bad)" opacity="0.16" stroke="var(--bad)" stroke-opacity=".5"/>`;});}
+  if(L0)s+=`<line x1="${X(o.xmin)}" y1="${Y(L0.b0+L0.b1*o.xmin)}" x2="${X(o.xmax)}" y2="${Y(L0.b0+L0.b1*o.xmax)}" stroke="var(--accent)" stroke-width="2.4"/>`;
+  if(o.ghost)s+=`<line x1="${X(o.xmin)}" y1="${Y(o.ghost.b0+o.ghost.b1*o.xmin)}" x2="${X(o.xmax)}" y2="${Y(o.ghost.b0+o.ghost.b1*o.xmax)}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="3 4"/>`;
+  const sg2=o.segs||{};
+  o.pts.forEach(([x,y],i)=>{
+    const yh=L0?L0.b0+L0.b1*x:null, xo=X(x);
+    if(sg2.tot&&o.mean!=null)s+=`<line x1="${xo-5}" y1="${Y(y)}" x2="${xo-5}" y2="${Y(o.mean)}" stroke="var(--c3)" stroke-width="3" opacity=".9"/>`;
+    if(sg2.exp&&o.mean!=null&&L0)s+=`<line x1="${xo+5}" y1="${Y(yh)}" x2="${xo+5}" y2="${Y(o.mean)}" stroke="var(--ok)" stroke-width="3" opacity=".9"/>`;
+    if(sg2.res&&L0)s+=`<line x1="${xo}" y1="${Y(y)}" x2="${xo}" y2="${Y(yh)}" stroke="var(--bad)" stroke-width="3"/>`;
+  });
+  o.pts.forEach(([x,y],i)=>{s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${o.r||6}" fill="var(--ink)" stroke="var(--card)" stroke-width="2" ${o.drag?'style="cursor:grab"':''}/>`;
+    if(o.labels)s+=`<text x="${X(x)+8}" y="${Y(y)-8}" style="font-size:11px">${o.labels[i]}</text>`;});
+  s+='</g></svg>';
+  return {svg:s,X,Y,W,H,pl,pr,pt,pb};
+}
+function ols(pts){
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const mx=mean(xs),my=mean(ys);
+  let sxy=0,sxx=0,syy=0;pts.forEach(([x,y])=>{sxy+=(x-mx)*(y-my);sxx+=(x-mx)**2;syy+=(y-my)**2;});
+  const b1=sxx?sxy/sxx:0,b0=my-b1*mx;let kkt=0;pts.forEach(([x,y])=>{kkt+=(y-b0-b1*x)**2;});
+  return {b0,b1,mx,my,sxx,sxy,tkt:syy,kkt,akt:syy-kkt,r2:syy?1-kkt/syy:0};
+}
+
+/* ============ bağlamlar ============ */
+// Basit regresyon bağlamları
+const CTX=[
+ {y:'Sınav notu',yb:'puan',x:'Haftalık ders çalışma süresi',xb:'saat',birim:'öğrenci',sifir:'Hiç ders çalışmayan bir öğrencinin',xr:[2,12,1],b0:[20,30,35,40],b1:[3,4,5],es:2,pos:1},
+ {y:'Aylık tasarruf',yb:'bin ₺',x:'Aylık gelir',xb:'bin ₺',birim:'aile',sifir:'Aylık geliri sıfır olan bir ailenin',xr:[20,60,5],b0:[-4,-2,1,2],b1:[0.2,0.25,0.3,0.4],es:0.5},
+ {y:'Haftalık satış',yb:'adet',x:'Reklam harcaması',xb:'bin ₺',birim:'mağaza',sifir:'Hiç reklam yapmayan bir mağazanın',xr:[1,10,1],b0:[20,30,40,50],b1:[4,5,6,8],es:3,pos:1},
+ {y:'Sınav notu',yb:'puan',x:'Günlük sosyal medya kullanımı',xb:'saat',birim:'öğrenci',sifir:'Hiç sosyal medya kullanmayan bir öğrencinin',xr:[1,7,1],b0:[85,90,95],b1:[-5,-6,-8,-10],es:2,pos:1},
+ {y:'Doğum ağırlığı',yb:'gram',x:'Annenin günlük içtiği sigara sayısı',xb:'adet',birim:'yenidoğan',sifir:'Hiç sigara içmeyen bir annenin bebeğinin',xr:[0,20,2],b0:[3600,3800,4000,4200],b1:[-20,-25,-30,-35],es:40,pos:1},
+ {y:'Aylık kira',yb:'bin ₺',x:'Daire büyüklüğü',xb:'metrekare',birim:'daire',sifir:'Büyüklüğü sıfır metrekare olan (kuramsal) bir dairenin',xr:[60,140,10],b0:[2,4,5],b1:[0.1,0.15,0.2],es:0.5,pos:1},
+ {y:'Görüş mesafesi',yb:'metre',x:'Sürücü yaşı',xb:'yıl',birim:'sürücü',sifir:'Yaşı sıfır olan (kuramsal) bir sürücünün',xr:[20,80,5],b0:[480,520,560],b1:[-2,-3,-4],es:10,pos:1},
+ {y:'Günlük dondurma satışı',yb:'adet',x:'Hava sıcaklığı',xb:'derece',birim:'gün',sifir:'Hava sıcaklığının sıfır derece olduğu bir günde',xr:[16,36,2],b0:[-60,-40,-20,10],b1:[6,8,10],es:5,pos:1},
+ {y:'Daire fiyatı',yb:'bin ₺',x:'Şehir merkezine uzaklık',xb:'kilometre',birim:'daire',sifir:'Şehir merkezinde (uzaklığı sıfır) bulunan bir dairenin',xr:[2,20,2],b0:[3000,3500,4000,4500],b1:[-50,-60,-80,-100],es:30,pos:1},
+ {y:'Aylık gıda harcaması',yb:'bin ₺',x:'Hane büyüklüğü',xb:'kişi',birim:'hane',sifir:'Hane büyüklüğü sıfır olan (kuramsal) bir hanenin',xr:[1,7,1],b0:[3,4,5],b1:[1,1.5,2,2.5],es:0.5,pos:1}
+];
+const egimCumle=(c,b1)=>`${c.x} 1 ${c.xb} arttığında ${low(c.y)} ortalama ${f(Math.abs(b1),4)} ${c.yb} ${b1<0?'azalır':'artar'}.`;
+const sabitCumle=(c,b0)=>`${c.sifir} beklenen ${low(c.y)} değeri ${f(b0,4)} ${c.yb} olarak tahmin edilir.`;
+const denklem=(c,b0,b1)=>`Tahmini ${low(c.y)} = ${neg(b0)} ${sg(b1)} ${f(Math.abs(b1),4)} · ${low(c.x)}`;
+
+function xsUret(xr,n=5){
+  const vals=[];for(let v=xr[0];v<=xr[1]+1e-9;v+=xr[2])vals.push(rnd(v,6));
+  for(let t=0;t<400;t++){const xs=sample(vals,n).sort((a,b)=>a-b);const m=mean(xs);if(Math.abs(m/xr[2]-Math.round(m/xr[2]))<1e-9)return xs;}
+  return null;
+}
+function ortogonalHata(xs,es){
+  const mx=mean(xs),d=xs.map(x=>x-mx);
+  for(let t=0;t<8000;t++){
+    const e=xs.map(()=>rint(-3,3));
+    if(sum(e)!==0)continue;
+    if(Math.abs(sum(e.map((v,i)=>v*d[i])))>1e-9)continue;
+    if(sum(e.map(v=>v*v))<4)continue;
+    return e.map(v=>v*es);
+  }
+  return null;
+}
+function veriUret(c,n=5){
+  for(let t=0;t<60;t++){
+    const xs=xsUret(c.xr,n);if(!xs)continue;
+    const e=ortogonalHata(xs,c.es);if(!e)continue;
+    const b0=pick(c.b0),b1=pick(c.b1);
+    const ys=xs.map((x,i)=>rnd(b0+b1*x+e[i],6));
+    if(c.pos&&Math.min(...ys)<=0)continue;
+    const o=ols(xs.map((x,i)=>[x,ys[i]]));
+    if(o.r2<0.3||o.r2>0.995)continue;
+    return {xs,ys,e,b0,b1,...o,o};
+  }
+  return null;
+}
+
+/* ============ ÜRETİCİLER ============ */
+const G={};
+const KONU={veri:'Veri türleri',kavram:'Temel kavramlar',ols:'Sıradan en küçük kareler',r2:'Belirlilik katsayısı (R²)',kovkor:'Kovaryans ve korelasyon',hesap:'Katsayı hesaplama',yorum:'Katsayı yorumu',tahmin:'Tahmin ve ters tahmin',grafik:'Grafikten model okuma',kareler:'Kareler toplamı (AKT, KKT, TKT)',log:'Logaritmik modeller',coklu:'Çoklu regresyon',coklud:'Tam çoklu doğrusallık',ihmal:'İhmal edilen değişken sapması',dv:'Değişen varyans',gm:'Gauss – Markov varsayımları',ilgisiz:'İlgisiz değişken eklenmesi'};
+
+/* --- veri türleri --- */
+G.veri=function(){
+  const U=[{b:'81 il',d:'işsizlik oranları'},{b:'Borsa İstanbul’da işlem gören 40 şirket',d:'net kâr marjları'},{b:'30 Avrupa ülkesi',d:'enflasyon oranları'},{b:'25 banka',d:'mevduat faiz oranları'},{b:'Muğla’daki 60 otel',d:'doluluk oranları'},{b:'200 üniversite öğrencisi',d:'aylık harcamaları'}];
+  const N=['yıllık enflasyon oranı','yıllık büyüme oranı','aylık işsizlik oranı','yıllık ihracat tutarı','aylık konut satış sayısı'];
+  const S=['hane bütçe anketi','gelir ve yaşam koşulları anketi','tüketici güven anketi'];
+  const y1=rint(2005,2014),y2=y1+rint(6,11),y0=rint(2018,2025);
+  const [u1,u2,u3]=sample(U,3);
+  const sen={
+    yatay:{t:`${y0} yılında ${u1.b} için ${u1.d}`,n:'Tek bir zaman noktasında çok sayıda birim gözleniyor: yalnız birim boyutu var. Bu yatay kesit verisidir.'},
+    zaman:{t:`${y1}–${y2} döneminde Türkiye’nin ${pick(N)}`,n:'Tek bir birim (Türkiye) zaman içinde izleniyor: yalnız zaman boyutu var. Bu zaman serisi verisidir.'},
+    panel:{t:`${y1}–${y2} döneminde aynı ${u2.b} için her yıla ait ${u2.d}`,n:'Aynı birimler her yıl yeniden gözleniyor: hem birim hem zaman boyutu var. Bu panel verisidir.'},
+    havuz:{t:`${y1} ve ${y2} yıllarında, her yıl farklı hanelerle yapılan ${pick(S)} sonuçları`,n:'İki farklı yıl var ama her yıl FARKLI haneler gözleniyor. Aynı birim izlenmediği için panel değildir; bu havuzlanmış (birleştirilmiş) yatay kesit verisidir.'}
+  };
+  const ad={yatay:'yatay kesit',zaman:'zaman serisi',panel:'panel'};
+  if(Math.random()<0.55){
+    const hedef=pick(['yatay','zaman','panel']);
+    const yan=['yatay','zaman','panel','havuz'].filter(k=>k!==hedef).map(k=>({...sen[k],y:'Veri boyutlarını karıştırma'}));
+    const ek=hedef==='yatay'?{t:`${y0} yılında ${u3.b} için ${u3.d} ile aynı birimlerin ${y0+1} yılı değerleri`,n:'İki yıl boyunca aynı birimler izleniyor: bu panel verisidir.',y:'Veri boyutlarını karıştırma'}:{t:`${y0} yılında ${u3.b} için ${u3.d}`,n:'Tek bir yıl, çok sayıda birim: bu yatay kesit verisidir.',y:'Veri boyutlarını karıştırma'};
+    return {konu:'veri',kok:`<p>Aşağıdakilerden hangisi <b>${ad[hedef]}</b> verisine örnektir?</p>`,
+      secenek:opts({...sen[hedef]},[...yan,ek]),
+      adim:[{b:'Önce iki soruyu sorun',h:'1) Birden çok birim (il, şirket, ülke) var mı? 2) Birden çok zaman noktası var mı?'},
+            {b:'Karar tablosu',h:'<div class="tblwrap"><table class="t"><tr><th></th><th>Tek zaman</th><th>Çok zaman</th></tr><tr><td class="l">Çok birim</td><td>Yatay kesit</td><td>Panel (aynı birimler) / Havuzlanmış (farklı birimler)</td></tr><tr><td class="l">Tek birim</td><td>Tek gözlem</td><td>Zaman serisi</td></tr></table></div>'},
+            {b:'Tuzağa dikkat',h:'Birden çok yıl olması tek başına panel demek değildir. Panel için <b>aynı</b> birimlerin her dönemde yeniden gözlenmesi gerekir.'}],
+      olcer:'Veri türünü ezberlenmiş örnekten değil, birim ve zaman boyutlarını ayırarak tanıyabilme.'};
+  }
+  const k=pick(['yatay','zaman','panel','havuz']);
+  const isim={yatay:'Yatay kesit verisi',zaman:'Zaman serisi verisi',panel:'Panel veri',havuz:'Havuzlanmış (birleştirilmiş) yatay kesit verisi'};
+  const tanimT={yatay:'Yatay kesit: tek bir zamanda çok sayıda birim gözlenir.',zaman:'Zaman serisi: tek bir birim zaman içinde izlenir.',panel:'Panel: aynı birimler birden çok dönemde yeniden gözlenir.',havuz:'Havuzlanmış yatay kesit: birden çok dönem vardır ama her dönemde farklı birimler gözlenir.'};
+  const all=Object.keys(isim).map(j=>({t:isim[j],n:tanimT[j]+' Sorudaki veri bu yapıda değil.',y:'Veri boyutlarını karıştırma'}));
+  const c=all.splice(Object.keys(isim).indexOf(k),1)[0];
+  return {konu:'veri',kok:`<p>Bir araştırmacı şu veri setini derlemiştir:</p><p class="eq" style="font-family:inherit;font-size:16px">${up(sen[k].t)}</p><p>Bu veri setinin türü nedir?</p>`,
+    secenek:opts({t:c.t,n:sen[k].n},[...all,{t:'Nitel veri',n:'Değişkenler sayısal ölçülüyor; nitel değil.',y:'Veri türü ile ölçüm düzeyini karıştırma'}]),
+    adim:[{b:'Birim boyutu',h:'Veride kaç farklı birim var? Bunlar her dönemde aynı birimler mi?'},{b:'Zaman boyutu',h:'Kaç farklı zaman noktası var?'},{b:'Sonuç',h:sen[k].n}],
+    olcer:'Birim ve zaman boyutunu ayırt ederek veri türünü belirleyebilme.'};
+};
+
+/* --- temel kavramlar --- */
+G.kavram=function(){
+  const stokO=['31 Aralık itibarıyla banka mevduatı','yıl sonu nüfusu','bir şirketin yıl sonundaki borç stoku','bir hanenin sahip olduğu toplam servet','ay sonundaki işsiz sayısı','yıl sonundaki konut stoku'];
+  const akimO=['bir yıl içindeki ihracat','aylık gelir','yıllık yatırım harcaması','bir çeyrekte üretilen toplam mal ve hizmet','günlük satış miktarı','bir ay içindeki tüketim harcaması'];
+  if(Math.random()<0.4){
+    const hedef=pick(['stok','akım']);
+    const dog=hedef==='stok'?pick(stokO):pick(akimO);
+    const yan=sample(hedef==='stok'?akimO:stokO,4).map(t=>({t:up(t),n:`Bu bir ${hedef==='stok'?'akım':'stok'} değişkendir: ${hedef==='stok'?'bir dönem boyunca':'belirli bir anda'} ölçülür.`,y:'Stok ile akımı karıştırma'}));
+    return {konu:'kavram',kok:`<p>Aşağıdakilerden hangisi <b>${hedef}</b> değişkendir?</p>`,
+      secenek:opts({t:up(dog),n:hedef==='stok'?'Belirli bir anda ölçülür: stok.':'Bir dönem boyunca ölçülür: akım.'},yan),
+      adim:[{b:'Tek soru sorun',h:'Bu büyüklüğü ölçerken bir <b>tarih</b> mi (31 Aralık itibarıyla) yoksa bir <b>süre</b> mi (bir yıl içinde) söylüyorum?'},{b:'Kural',h:'Tarih → stok (havuzdaki su). Süre → akım (musluktan akan su).'}],
+      olcer:'Stok ve akım ayrımını ölçüm zamanının mantığından çıkarabilme.'};
+  }
+  const D={
+    stok:{ad:'Stok',t:()=>`Belirli bir anda ölçülen büyüklük (örneğin ${pick(stokO)})`,es:'akim'},
+    akim:{ad:'Akım',t:()=>`Belirli bir dönem boyunca ölçülen büyüklük (örneğin ${pick(akimO)})`,es:'stok'},
+    nitel:{ad:'Nitel',t:()=>`Sayısal olarak ölçülemeyen, nitelik bildiren veri (örneğin ${pick(['cinsiyet','medeni durum','meslek','doğum yeri'])})`,es:'nicel'},
+    nicel:{ad:'Nicel',t:()=>`Sayısal olarak ölçülebilen veri (örneğin ${pick(['yaş','gelir','boy','faiz oranı'])})`,es:'nitel'},
+    hata:{ad:'Hata terimi (u)',t:()=>'Modelde yer almayan ama bağımlı değişkeni etkileyen gözlenemeyen faktörlerin tümü',es:'sabit'},
+    bagimsiz:{ad:'Bağımsız değişken',t:()=>'Bağımlı değişkendeki değişimi açıklamak için modele konan değişken',es:'bagimli'},
+    bagimli:{ad:'Bağımlı değişken',t:()=>'Modelde davranışı açıklanmak istenen değişken',es:'bagimsiz'},
+    sabit:{ad:'Sabit parametre (β<sub>0</sub>)',t:()=>'Bütün açıklayıcı değişkenler sıfırken bağımlı değişkenin beklenen değeri',es:'egim'},
+    egim:{ad:'Eğim parametresi (β<sub>1</sub>)',t:()=>'Açıklayıcı değişken bir birim arttığında bağımlı değişkendeki ortalama değişme',es:'sabit'}
+  };
+  let keys;
+  do{keys=sample(Object.keys(D),4);}while(!keys.some(k=>keys.includes(D[k].es)));
+  const tanim=keys.map(k=>D[k].t());
+  const dogru=keys.map(k=>D[k].ad);
+  const yanlis=[];
+  for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){
+    if(D[keys[i]].es===keys[j]){const s=dogru.slice();[s[i],s[j]]=[s[j],s[i]];yanlis.push({t:s.join(' – '),n:`${D[keys[i]].ad.replace(/<[^>]+>/g,'')} ile ${D[keys[j]].ad.replace(/<[^>]+>/g,'')} yer değiştirmiş.`,y:'Birbirine yakın kavramları karıştırma'});}
+  }
+  keys.forEach((k,i)=>{const e=D[k].es;if(!keys.includes(e)){const s=dogru.slice();s[i]=D[e].ad;yanlis.push({t:s.join(' – '),n:`${['I','II','III','IV'][i]}. tanım ${D[e].ad.replace(/<[^>]+>/g,'')} değil, ${D[k].ad.replace(/<[^>]+>/g,'')} kavramına aittir.`,y:'Birbirine yakın kavramları karıştırma'});}});
+  const fill=()=>{const s=shuffle(dogru);return s.join(' – ')===dogru.join(' – ')?null:{t:s.join(' – '),n:'Sıralama tanımlarla eşleşmiyor.',y:'Birbirine yakın kavramları karıştırma'};};
+  return {konu:'kavram',kok:`<ul class="stmts">${tanim.map((t,i)=>`<li><b class="rn">${['I','II','III','IV'][i]}.</b>${t}</li>`).join('')}</ul><p>Yukarıdaki tanımlara karşılık gelen kavramların doğru sırayla verildiği seçenek hangisidir?</p>`,
+    secenek:opts({t:dogru.join(' – '),n:'Doğru.'},shuffle(yanlis),fill),
+    adim:keys.map((k,i)=>({b:`${['I','II','III','IV'][i]}. tanım`,h:`${tanim[i]} → <span class="hl">${D[k].ad}</span>`})),
+    olcer:'Birbirine çok yakın kavramları (stok ve akım, bağımlı ve bağımsız, sabit ve eğim) tanımlarından ayırt edebilme.'};
+};
+
+/* --- önerme havuzları --- */
+const HAVUZ={
+ r2:[
+  {d:1,g:'tanim',t:'R², bağımlı değişkendeki toplam değişimin modeldeki açıklayıcı değişken(ler) tarafından açıklanan oranını gösterir.',n:'Tanımın kendisidir.'},
+  {d:1,g:'formul',t:'R² = AKT / TKT = 1 − KKT / TKT biçiminde hesaplanır.',n:'TKT = AKT + KKT olduğundan iki yazım aynıdır.'},
+  {d:0,g:'formul',t:'R² = KKT / TKT biçiminde hesaplanır.',n:'KKT açıklanamayan kısımdır. KKT / TKT açıklanamayan oranı verir; R² = 1 − KKT / TKT.'},
+  {d:1,g:'tam',t:'Bütün gözlemler tahmin edilen regresyon doğrusunun üzerindeyse KKT = 0 ve R² = 1 olur.',n:'Kalıntıların hepsi sıfırsa açıklanamayan değişim kalmaz.'},
+  {d:0,g:'tam',t:'Gözlemler regresyon doğrusundan uzaklaştıkça R² artar.',n:'Uzaklaşma KKT’yi büyütür, R² düşer.'},
+  {d:1,g:'aralik',t:'Sabit terimli bir modelde R², 0 ile 1 arasında değer alır.',n:'0 ≤ AKT ≤ TKT olduğu için oran bu aralıktadır.'},
+  {d:0,g:'aralik',t:'R², ilişki negatifse negatif değer alır.',n:'R² bir oran ve karelerden oluşur; yönü göstermez, negatif olamaz.'},
+  {d:1,g:'birim',t:'Açıklayıcı değişkenin ölçü birimi değiştirilirse (örneğin bin ₺ yerine ₺) R² değişmez.',n:'Birim değişince eğim değişir ama açıklanan oran aynı kalır.'},
+  {d:0,g:'birim',t:'Açıklayıcı değişkenin ölçü birimi değiştirilirse (örneğin bin ₺ yerine ₺) R² de değişir.',n:'Ölçek değişimi açıklanan oranı değiştirmez; yalnız katsayının büyüklüğü değişir.'},
+  {d:1,g:'r',t:'Basit regresyonda R², iki değişken arasındaki korelasyon katsayısının karesine eşittir.',n:'Basit regresyonda R² = r².'},
+  {d:0,g:'neden',t:'R² yüksekse açıklayıcı değişkenin bağımlı değişkeni etkilediği kanıtlanmış olur.',n:'R² uyumu ölçer; nedensellik kanıtı değildir.'},
+  {d:0,g:'bagimsiz',t:'R², bağımsız değişkenlerin birbiriyle ilişkisini ölçer.',n:'R², bağımlı değişkenle tahmin arasındaki uyumu ölçer.'},
+  {d:1,g:'ekle',t:'Modele yeni bir açıklayıcı değişken eklendiğinde R² düşmez.',n:'Yeni değişken KKT’yi artıramaz; R² aynı kalır ya da artar.'}
+ ],
+ ols:[
+  {d:1,g:'amac',t:'Sıradan en küçük kareler, kalıntıların kareleri toplamını en küçük yapan katsayıları bulur.',n:'Yöntemin adı buradan gelir.'},
+  {d:0,g:'amac',t:'Sıradan en küçük kareler, kalıntıların toplamını en küçük yapan katsayıları bulur.',n:'Kalıntıların toplamı zaten sıfırdır; en küçük yapılan, kareler toplamıdır.'},
+  {d:1,g:'nokta',t:'Sıradan en küçük kareler doğrusu (X̄, Ȳ) noktasından geçer.',n:'β̂₀ = Ȳ − β̂₁X̄ olduğundan doğru ortalamalar noktasından geçer.'},
+  {d:0,g:'nokta',t:'Sıradan en küçük kareler doğrusu her zaman (0, 0) noktasından geçer.',n:'Doğru ortalamalar noktasından geçer; sabit terim sıfır değilse orijinden geçmez.'},
+  {d:1,g:'toplam',t:'Sıradan en küçük kareler kalıntılarının toplamı sıfırdır.',n:'Sabit terimli modelde Σû = 0.'},
+  {d:0,g:'toplam',t:'Kalıntıların toplamı, bağımlı değişkenin toplamına eşittir.',n:'Kalıntıların toplamı sıfırdır.'},
+  {d:1,g:'formul',t:'Eğim tahmini β̂₁ = Σ(X − X̄)(Y − Ȳ) / Σ(X − X̄)² formülüyle hesaplanır.',n:'Pay ortak değişim, payda açıklayıcı değişkenin kendi değişimidir.'},
+  {d:0,g:'formul',t:'Eğim tahmini β̂₁ = Σ(X − X̄)² / Σ(X − X̄)(Y − Ȳ) formülüyle hesaplanır.',n:'Pay ile payda ters yazılmış.'},
+  {d:1,g:'mavi',t:'Gauss – Markov varsayımları altında sıradan en küçük kareler tahmincileri, doğrusal ve sapmasız tahminciler içinde en küçük varyanslı olanlardır.',n:'Gauss – Markov teoreminin sonucudur.'},
+  {d:0,g:'mavi',t:'Sıradan en küçük kareler, olabilecek en büyük katsayıları bulan yöntemdir.',n:'Amaç büyük katsayı değil, en küçük kalıntı kareleri toplamıdır.'},
+  {d:1,g:'ort',t:'Regresyon, açıklayıcı değişkenin belirli bir değerinde bağımlı değişkenin ortalama değerini tahmin eder.',n:'Regresyon koşullu ortalamayı tahmin eder.'},
+  {d:0,g:'kor',t:'Korelasyon katsayısı iki değişken arasındaki nedensellik ilişkisini gösterir.',n:'Korelasyon doğrusal birlikte hareketin derecesidir; nedensellik göstermez.'}
+ ],
+ gm:[
+  {d:1,g:'tam',t:'Tam çoklu doğrusallık varsa sıradan en küçük kareler katsayıları tek biçimde hesaplanamaz.',n:'Bir değişken diğerlerinin tam doğrusal birleşimiyse etkiler birbirinden ayrılamaz.'},
+  {d:1,g:'yuksek',t:'Açıklayıcı değişkenler arasındaki yüksek ama tam olmayan korelasyon tahmincileri sapmalı yapmaz.',n:'Yalnız tam doğrusal bağ varsayımı bozar; yüksek korelasyon varyansı büyütür ama sapma yaratmaz.'},
+  {d:0,g:'yuksek',t:'Açıklayıcı değişkenler arasındaki 0,95 düzeyindeki korelasyon tam çoklu doğrusallık varsayımını ihlal eder.',n:'0,95 yüksek ama tam değildir; varsayım ancak tam (1) doğrusal bağda ihlal edilir.'},
+  {d:1,g:'dv',t:'Değişen varyans altında katsayı tahminleri sapmasız kalır; ancak standart hatalar güvenilmez olur.',n:'Sabit varyans sapmasızlık için gerekmez; etkinlik ve standart hatalar etkilenir.'},
+  {d:0,g:'dv',t:'Değişen varyans sıradan en küçük kareler katsayı tahminlerini sapmalı yapar.',n:'Değişen varyans sapma yaratmaz; tahminciler en küçük varyanslı olma özelliğini kaybeder.'},
+  {d:1,g:'ihmal',t:'Bağımlı değişkeni etkileyen bir değişken ihmal edilirse ve bu değişken modeldeki bir açıklayıcı değişkenle ilişkiliyse tahminler sapmalı olur.',n:'İhmal edilen değişken sapmasının iki koşulu birlikte sağlanıyor.'},
+  {d:0,g:'ihmal',t:'İhmal edilen değişken modeldeki açıklayıcı değişkenle ilişkisiz olsa bile eğim tahmini sapmalı olur.',n:'İlişkisizse ihmal edilen etki hata terimine geçer ama eğimi saptırmaz.'},
+  {d:1,g:'ilgisiz',t:'Modele ilgisiz bir değişken eklemek katsayı tahminlerini sapmalı yapmaz; ancak varyanslarını artırabilir.',n:'Gereksiz değişken sapma değil, verimsizlik yaratır.'},
+  {d:0,g:'ilgisiz',t:'Modele ilgisiz bir değişken eklemek katsayı tahminlerini sapmalı yapar.',n:'İlgisiz değişkenin gerçek katsayısı sıfırdır; tahminler sapmasız kalır.'},
+  {d:0,g:'kare',t:'Gelir ve gelirin karesi aynı modelde yer alırsa tam çoklu doğrusallık oluşur.',n:'Kare alma doğrusal bir dönüşüm değildir; tam doğrusal bağ yoktur.'},
+  {d:1,g:'sv',t:'Sabit varyans varsayımı, hata teriminin varyansının açıklayıcı değişkenin her değerinde aynı olmasını ister.',n:'Varsayımın tanımıdır.'},
+  {d:0,g:'sv',t:'Sabit varyans varsayımı, bağımlı değişkenin varyansının sabit olmasını ister.',n:'Söz konusu olan hata teriminin koşullu varyansıdır.'},
+  {d:1,g:'kso',t:'Koşullu sıfır ortalama varsayımına göre açıklayıcı değişkenler verildiğinde hata teriminin beklenen değeri sıfırdır.',n:'E(u | X) = 0.'},
+  {d:0,g:'deg',t:'Örneklemde açıklayıcı değişkenin bütün değerlerinin aynı olması tahmini kolaylaştırır.',n:'Açıklayıcı değişken hiç değişmiyorsa Σ(X − X̄)² = 0 olur ve eğim hesaplanamaz.'}
+ ],
+ ilgisiz:[
+  {d:1,t:'Katsayı tahminlerinin varyansı artabilir.',n:'Gereksiz değişken tahminin kesinliğini azaltır.'},
+  {d:1,t:'Standart hatalar büyüyebilir; t ve F testlerine güven azalır.',n:'Büyüyen varyansın doğal sonucudur.'},
+  {d:1,t:'R² aynı kalır ya da artar, azalmaz.',n:'Değişken eklemek KKT’yi artıramaz.'},
+  {d:1,t:'Gerçekte etkili bir değişkenin anlamsız görünme riski artar.',n:'Büyüyen standart hatalar ikinci tür hata riskini artırır.'},
+  {d:0,t:'Katsayı tahminleri sapmalı hale gelir.',n:'İlgisiz değişken sapma yaratmaz; yalnız verimliliği düşürür.'},
+  {d:0,t:'R² mutlaka düşer.',n:'R² düşmez.'},
+  {d:0,t:'Sıradan en küçük kareler tahminleri sapmasızlık özelliğini kaybeder.',n:'Sapmasızlık korunur.'},
+  {d:0,t:'Diğer katsayıların standart hataları kesinlikle küçülür.',n:'Tersine, standart hatalar büyüyebilir.'},
+  {d:0,t:'İlgisiz değişkenin katsayı tahmini her örneklemde tam olarak sıfır çıkar.',n:'Gerçek katsayı sıfırdır; tahmin ortalamada sıfırdır ama tek bir örneklemde tam sıfır çıkmaz.'}
+ ]
+};
+function onermeSec(pool,k,needTrue){
+  for(let t=0;t<200;t++){
+    const s=sample(pool,k);const gs=s.map(x=>x.g).filter(Boolean);
+    if(new Set(gs).size!==gs.length)continue;
+    if(needTrue&&!s.some(x=>x.d))continue;
+    return s;
+  }
+  return sample(pool,k);
+}
+function onermeUret(konu,ad){
+  const pool=HAVUZ[konu];
+  const v=Math.random();
+  if(konu!=='ilgisiz'&&v<0.5){
+    const s=onermeSec(pool,3,true);
+    return {konu,kok:`<ul class="stmts">${s.map((x,i)=>`<li><b class="rn">${['I','II','III'][i]}.</b>${x.t}</li>`).join('')}</ul><p>${ad} ile ilgili yukarıdaki ifadelerden hangisi ya da hangileri doğrudur?</p>`,
+      secenek:onermeOpts(s.map(x=>!!x.d)),
+      adim:s.map((x,i)=>({b:`${['I','II','III'][i]}. ifade: ${x.d?'Doğru':'Yanlış'}`,h:x.n})),
+      olcer:'Her ifadeyi ayrı ayrı sınayıp gerekçelendirebilme; tek doğruyu ezbere tanımak yetmez.'};
+  }
+  const yanlisMi=konu==='ilgisiz'?Math.random()<0.6:Math.random()<0.5;
+  const hedef=pool.filter(x=>!!x.d!==yanlisMi), diger=pool.filter(x=>!!x.d===yanlisMi);
+  let c,rest;
+  for(let t=0;t<200;t++){c=pick(hedef);rest=sample(diger.filter(x=>!x.g||x.g!==c.g),4);const gs=rest.map(x=>x.g).filter(Boolean);if(new Set(gs).size===gs.length&&rest.length===4)break;}
+  let kok;
+  if(konu==='ilgisiz')kok=yanlisMi?'<p>Bir regresyon modeline ilgisiz (bağımlı değişkeni etkilemeyen) bir açıklayıcı değişken eklemek aşağıdakilerden hangisine <b>yol açmaz</b>?</p>':'<p>Bir regresyon modeline ilgisiz (bağımlı değişkeni etkilemeyen) bir açıklayıcı değişken eklemenin olası sonucu aşağıdakilerden hangisidir?</p>';
+  else kok=`<p>${ad} ile ilgili aşağıdaki ifadelerden hangisi <b>${yanlisMi?'yanlıştır':'doğrudur'}</b>?</p>`;
+  return {konu,kok,
+    secenek:opts({t:c.t,n:c.n},rest.map(x=>({t:x.t,n:(x.d?'Bu ifade doğrudur: ':'Bu ifade yanlıştır: ')+x.n,y:'Kavramsal yanılgı'}))),
+    adim:[{b:'Aranan',h:`Soruda ${yanlisMi?'<b>yanlış</b> olan (ya da yol açmayan)':'<b>doğru</b> olan'} ifade isteniyor.`},...[c,...rest].map(x=>({b:(x.d?'Doğru: ':'Yanlış: ')+x.t,h:x.n}))],
+    olcer:'Kavramları yalnız tanımak değil, yanlış ifadedeki hatayı gösterebilme.'};
+}
+G.r2=()=>onermeUret('r2','Belirlilik katsayısı (R²)');
+G.ols=()=>onermeUret('ols','Sıradan en küçük kareler ve regresyon');
+G.gm=()=>onermeUret('gm','Gauss – Markov varsayımları ve ihlalleri');
+G.ilgisiz=()=>onermeUret('ilgisiz','İlgisiz değişken');
+
+/* --- kovaryans ve korelasyon --- */
+G.kovkor=function(){
+  const P=[['Enflasyon','İşsizlik',-1],['Reklam harcaması','Satış',1],['Ders çalışma süresi','Sınav notu',1],['Faiz oranı','Kredi talebi',-1],['Sıcaklık','Doğalgaz tüketimi',-1],['Gelir','Tasarruf',1]];
+  for(let t=0;t<500;t++){
+    const p=pick(P);
+    const xs=Array.from({length:5},()=>rint(1,9)),ys=Array.from({length:5},()=>rint(1,12));
+    if(sum(xs)%5||sum(ys)%5)continue;
+    const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0,syy=0;xs.forEach((x,i)=>{sxy+=(x-mx)*(ys[i]-my);sxx+=(x-mx)**2;syy+=(ys[i]-my)**2;});
+    if(!sxx||!syy)continue;const r=sxy/Math.sqrt(sxx*syy);
+    if(Math.sign(r)!==p[2]||Math.abs(r)<0.45||Math.abs(r)>0.97)continue;
+    const cov=sxy/4;
+    const korMu=Math.random()<0.5;
+    const tab=`<div class="tblwrap"><table class="t"><tr><th>${p[0]}</th>${xs.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>${p[1]}</th>${ys.map(v=>`<td>${v}</td>`).join('')}</tr></table></div>`;
+    const dev=`<div class="tblwrap"><table class="t"><tr><th>X − X̄</th><th>Y − Ȳ</th><th>(X − X̄)(Y − Ȳ)</th><th>(X − X̄)²</th><th>(Y − Ȳ)²</th></tr>${xs.map((x,i)=>`<tr><td>${f(x-mx)}</td><td>${f(ys[i]-my)}</td><td>${f((x-mx)*(ys[i]-my))}</td><td>${f((x-mx)**2)}</td><td>${f((ys[i]-my)**2)}</td></tr>`).join('')}<tr class="sum"><td>0</td><td>0</td><td>${f(sxy)}</td><td>${f(sxx)}</td><td>${f(syy)}</td></tr></table></div>`;
+    const adim=[{b:'Ortalamalar',h:`<span class="f">X̄ = ${sum(xs)} / 5 = ${f(mx)}, Ȳ = ${sum(ys)} / 5 = ${f(my)}</span>`},{b:'Sapmalar ve çarpımlar',h:dev},
+      {b:'Kovaryans',h:`<span class="f">Kov(X, Y) = Σ(X − X̄)(Y − Ȳ) / (n − 1) = ${f(sxy)} / 4 = <span class="hl">${f(cov,2)}</span></span>`}];
+    if(korMu)adim.push({b:'Korelasyon',h:`<span class="f">r = Σ(X − X̄)(Y − Ȳ) / √(Σ(X − X̄)² · Σ(Y − Ȳ)²) = ${f(sxy)} / √(${f(sxx)} · ${f(syy)}) = <span class="hl">${fd(r,2)}</span></span><br>İşaret ilişkinin yönünü, büyüklük gücünü gösterir.`});
+    const c=korMu?r:cov;
+    const diag=korMu?[{v:cov,m:'Bu kovaryans. Korelasyon için standart sapmaların çarpımına bölmek gerekir.',y:'Kovaryans ile korelasyonu karıştırma'},{v:r*r,m:'Bu r²; korelasyonun karesi. İşaret de kayboldu.',y:'r ile R²’yi karıştırma'},{v:-r,m:'İşaret ters. Çarpımların toplamının işaretine bakın.',y:'İşaret hatası'},{v:sxy/Math.sqrt(sxx*syy)*0.8,m:'Hesapta bir adım eksik.'}]
+      :[{v:sxy/5,m:'n’ye bölmüşsünüz. Örneklem kovaryansında n − 1’e bölünür.',y:'n ile n − 1’i karıştırma'},{v:sxy,m:'Bu yalnız çarpımlar toplamı; n − 1’e bölmeyi unuttunuz.',y:'Bölmeyi unutma'},{v:-cov,m:'İşaret ters.',y:'İşaret hatası'},{v:r,m:'Bu korelasyon katsayısı.',y:'Kovaryans ile korelasyonu karıştırma'}];
+    return {konu:'kovkor',kok:`<p>Aşağıda beş gözleme ait ${low(p[0])} (X) ve ${low(p[1])} (Y) değerleri verilmiştir.</p>${tab}<p>${p[0]} ile ${low(p[1])} arasındaki <b>${korMu?'korelasyon katsayısı':'örneklem kovaryansı'}</b> kaçtır?</p>`,
+      sayi:[{e:korMu?'Korelasyon katsayısı (r)':'Kovaryans',c,d:2,tol:korMu?0.01:0.02,diag}],adim,
+      olcer:'Kovaryans ile korelasyonun farkını (ölçek ve sınır) ve n − 1 bölmesinin nedenini bilerek hesaplama.'};
+  }
+};
+
+/* --- katsayı hesaplama (tablodan) --- */
+G.hesap=function(){
+  const c=pick(CTX.filter(x=>x.xr[1]-x.xr[0]<=60||x.es<=10));const v=veriUret(c);if(!v)return G.hesap();
+  const n=v.xs.length,yh=v.xs.map(x=>v.b0+v.b1*x);
+  const tam=Math.random()<0.4;
+  let tab=`<div class="tblwrap"><table class="t"><tr><th>${up(c.birim)}</th><th>${c.x} (X, ${c.xb})</th><th>${c.y} (Y, ${c.yb})</th>${tam?'<th>X − X̄</th><th>Y − Ȳ</th><th>(X − X̄)(Y − Ȳ)</th><th>(X − X̄)²</th><th>(Y − Ȳ)²</th>':''}</tr>`;
+  v.xs.forEach((x,i)=>{tab+=`<tr><td>${i+1}</td><td>${f(x)}</td><td>${f(v.ys[i])}</td>${tam?`<td>${f(x-v.mx)}</td><td>${f(v.ys[i]-v.my)}</td><td>${f((x-v.mx)*(v.ys[i]-v.my))}</td><td>${f((x-v.mx)**2)}</td><td>${f((v.ys[i]-v.my)**2)}</td>`:''}</tr>`;});
+  tab+=`<tr class="sum"><td class="l">Toplam</td><td>${f(sum(v.xs))}</td><td>${f(sum(v.ys))}</td>${tam?`<td>0</td><td>0</td><td>${f(v.sxy)}</td><td>${f(v.sxx)}</td><td>${f(v.tkt)}</td>`:''}</tr></table></div>`;
+  const sxyRaw=sum(v.xs.map((x,i)=>x*v.ys[i])),sxxRaw=sum(v.xs.map(x=>x*x));
+  const sayi=[
+    {e:`${B1} (eğim)`,c:v.b1,d:4,tol:Math.max(0.005,Math.abs(v.b1)*0.005),diag:[{v:v.sxx/v.sxy,m:'Pay ile paydayı ters yazdınız: β̂₁ = Σ(X − X̄)(Y − Ȳ) / Σ(X − X̄)².',y:'Eğim formülünü ters kurma'},{v:sxyRaw/sxxRaw,m:'Ortalamadan sapmaları değil ham değerleri kullandınız.',y:'Sapma yerine ham değer kullanma'},{v:v.sxy/n,m:'Σ(X − X̄)(Y − Ȳ)’yi n’ye böldünüz; Σ(X − X̄)²’ye bölmelisiniz.',y:'Eğim formülünü ters kurma'}]},
+    {e:`${B0} (sabit)`,c:v.b0,d:4,tol:Math.max(0.01,Math.abs(v.b0)*0.005),diag:[{v:v.my+v.b1*v.mx,m:'İşaret hatası: β̂₀ = Ȳ − β̂₁X̄.',y:'Sabit terimde işaret hatası'},{v:v.mx-v.b1*v.my,m:'X̄ ile Ȳ’nin yeri karışmış.',y:'Ortalamaları karıştırma'},{v:v.my,m:'Bu yalnız Ȳ; β̂₁X̄ çıkarılmalı.',y:'Sabit terimde eksik adım'}]},
+    {e:'KKT (Σû²)',c:v.kkt,d:4,tol:Math.max(0.01,v.kkt*0.005),diag:[{v:v.akt,m:'Bu AKT. KKT, gözlemlerin doğrudan uzaklıklarının (kalıntıların) karelerinin toplamıdır.',y:'AKT ile KKT’yi karıştırma'},{v:v.tkt,m:'Bu TKT.',y:'Kareler toplamlarını karıştırma'},{v:0,m:'Kalıntıların toplamı sıfırdır ama kareleri toplamı sıfır değildir.',y:'Σû ile Σû²’yi karıştırma'}]},
+    {e:'R²',c:v.r2,d:4,tol:0.005,diag:[{v:v.kkt/v.tkt,m:'KKT / TKT açıklanamayan oranıdır. R² = AKT / TKT = 1 − KKT / TKT.',y:'R²’yi KKT / TKT sanma'},{v:v.akt/v.kkt,m:'Payda TKT olmalı.',y:'R² formülünü yanlış kurma'}]}
+  ];
+  const adim=[
+    {b:'1. Ortalamalar',h:`<span class="f">X̄ = ${f(sum(v.xs))} / ${n} = ${f(v.mx)}, &nbsp; Ȳ = ${f(sum(v.ys))} / ${n} = ${f(v.my)}</span>`},
+    {b:'2. Sapmalar tablosu',h:`<div class="tblwrap"><table class="t"><tr><th>X − X̄</th><th>Y − Ȳ</th><th>(X − X̄)(Y − Ȳ)</th><th>(X − X̄)²</th></tr>${v.xs.map((x,i)=>`<tr><td>${f(x-v.mx)}</td><td>${f(v.ys[i]-v.my)}</td><td>${f((x-v.mx)*(v.ys[i]-v.my))}</td><td>${f((x-v.mx)**2)}</td></tr>`).join('')}<tr class="sum"><td>0</td><td>0</td><td>${f(v.sxy)}</td><td>${f(v.sxx)}</td></tr></table></div>`},
+    {b:'3. Eğim',h:`<span class="f">β̂₁ = ${f(v.sxy)} / ${f(v.sxx)} = <span class="hl">${f(v.b1,4)}</span></span><br>${egimCumle(c,v.b1)}`},
+    {b:'4. Sabit',h:`<span class="f">β̂₀ = Ȳ − β̂₁X̄ = ${f(v.my)} − (${f(v.b1,4)}) · ${f(v.mx)} = <span class="hl">${f(v.b0,4)}</span></span><br>${sabitCumle(c,v.b0)}`},
+    {b:'5. Tahminler ve kalıntılar',h:`<div class="tblwrap"><table class="t"><tr><th>Ŷ</th><th>û = Y − Ŷ</th><th>û²</th><th>(Ŷ − Ȳ)²</th></tr>${v.xs.map((x,i)=>`<tr><td>${f(yh[i])}</td><td>${f(v.ys[i]-yh[i])}</td><td>${f((v.ys[i]-yh[i])**2)}</td><td>${f((yh[i]-v.my)**2)}</td></tr>`).join('')}<tr class="sum"><td></td><td>0</td><td>${f(v.kkt)}</td><td>${f(v.akt)}</td></tr></table></div>Kontrol: <span class="f">TKT = AKT + KKT → ${f(v.tkt)} = ${f(v.akt)} + ${f(v.kkt)}</span>`},
+    {b:'6. Belirlilik katsayısı',h:`<span class="f">R² = AKT / TKT = ${f(v.akt)} / ${f(v.tkt)} = <span class="hl">${f(v.r2,4)}</span></span><br>${up(c.birim)} bazında ${low(c.y)} değerlerindeki değişimin yüzde ${f(v.r2*100,1)}’i ${low(c.x)} ile açıklanmaktadır.`}
+  ];
+  return {konu:'hesap',kok:`<p>${n} ${c.birim} için ${low(c.x)} ile ${low(c.y)} verileri aşağıdadır. Model: <span class="f">${c.y} = β<sub>0</sub> + β<sub>1</sub> · ${c.x} + u</span></p>${tab}<p>Sıradan en küçük kareler yöntemiyle aşağıdakileri hesaplayınız.</p>`,
+    sayi,adim,olcer:'Formülü uygulamanın ötesinde her ara sonucun (sapma, çarpım, kalıntı) ne anlama geldiğini izleyebilme.'};
+};
+
+/* --- özet tablodan tahmin (final tarzı) --- */
+G.ozet=function(){
+  const c=pick(CTX);const b1=pick(c.b1),b0=pick(c.b0);
+  const sxx=pick([40,50,80,100,200,400]);const sxy=b1*sxx;
+  const mx=rnd((c.xr[0]+c.xr[1])/2,0);const my=b0+b1*mx;const r2=pick([0.45,0.5,0.6,0.64,0.72,0.8]);
+  const n=pick([60,120,150,200,250]);const syy=b1*b1*sxx/r2;const med=mx+pick([-1,1])*c.xr[2];const sy=Math.sqrt(syy/(n-1));
+  const x0=mx+pick([-2,-1,1,2])*c.xr[2];const y0=b0+b1*x0;
+  const satir=shuffle([['Gözlem sayısı (n)',f(n,0)],['Bağımlı değişkenin sapma kareleri toplamı Σ(y − ȳ)²',f(syy,2)],['Bağımsız değişkenin ortalaması (x̄)',f(mx,2)],['Ortalamadan sapmaların çarpımı toplamı Σ(x − x̄)(y − ȳ)',f(sxy,2)],['Bağımsız değişkenin medyanı',f(med,2)],['Bağımsız değişkenin sapma kareleri toplamı Σ(x − x̄)²',f(sxx,2)],['Bağımlı değişkenin ortalaması (ȳ)',f(my,2)],['Bağımlı değişkenin standart sapması',f(sy,2)]]);
+  const tab=`<div class="tblwrap"><table class="t"><tr><th>İstatistik</th><th>Değer</th></tr>${satir.map(r=>`<tr><td class="l">${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`;
+  const b0m=my-b1*med;
+  return {konu:'tahmin',kok:`<p>Bir analist ${low(c.x)} (x, ${c.xb}) ile ${low(c.y)} (y, ${c.yb}) arasındaki ilişkiyi incelemektedir. Özet istatistikler aşağıdadır.</p>${tab}<p>Basit regresyon modeline göre ${low(c.x)} <b>${f(x0)} ${c.xb}</b> olduğunda tahmini ${low(c.y)} kaç ${c.yb} olur?</p>`,
+    sayi:[{e:'Tahmini '+low(c.y),c:y0,d:2,tol:Math.max(0.01,Math.abs(y0)*0.002),diag:[{v:b0m+b1*x0,m:'Sabit terimi hesaplarken ortalama yerine medyanı kullandınız. β̂₀ = ȳ − β̂₁x̄.',y:'Gereksiz bilgiyi kullanma (medyan)'},{v:b1*x0,m:'Sabit terimi eklemeyi unuttunuz.',y:'Sabit terimi unutma'},{v:(my-(sxx/sxy)*mx)+(sxx/sxy)*x0,m:'Eğimi ters hesapladınız: β̂₁ = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)².',y:'Eğim formülünü ters kurma'},{v:my+b1*mx+b1*x0,m:'β̂₀ hesabında işaret hatası.',y:'Sabit terimde işaret hatası'}]}],
+    adim:[{b:'1. Gerekli bilgileri seçin',h:'Tahmin için yalnız x̄, ȳ, Σ(x − x̄)(y − ȳ) ve Σ(x − x̄)² gerekir. Gözlem sayısı, medyan ve standart sapma bu soru için gereksizdir.'},
+      {b:'2. Eğim',h:`<span class="f">β̂₁ = ${f(sxy,2)} / ${f(sxx,2)} = <span class="hl">${f(b1,4)}</span></span>`},
+      {b:'3. Sabit',h:`<span class="f">β̂₀ = ȳ − β̂₁x̄ = ${f(my,2)} − (${f(b1,4)}) · ${f(mx,2)} = <span class="hl">${f(b0,4)}</span></span>`},
+      {b:'4. Model',h:`<span class="f">${denklem(c,b0,b1)}</span>`},
+      {b:'5. Tahmin',h:`<span class="f">${neg(b0)} ${sg(b1)} ${f(Math.abs(b1),4)} · ${f(x0)} = <span class="hl">${f(y0,2)} ${c.yb}</span></span>`}],
+    olcer:'Bir tablodaki gereksiz bilgiyi ayıklayıp yalnız gerekli istatistiklerle modeli kurabilme.'};
+};
+
+/* --- katsayı yorumu --- */
+G.yorum=function(){
+  const c=pick(CTX);const b0=pick(c.b0),b1=pick(c.b1);const n=pick([150,200,410,700]);const r2=pick([0.35,0.44,0.52,0.65,0.71]);
+  const eq=`<p class="eq">${denklem(c,b0,b1)}</p><p class="muted" style="font-size:14px;margin-top:-4px">n = ${n}, &nbsp; R² = ${fd(r2,2)}</p>`;
+  const v=Math.random();
+  const ters=`${c.y} 1 ${c.yb} arttığında ${low(c.x)} ortalama ${f(Math.abs(b1),4)} ${c.xb} ${b1<0?'azalır':'artar'}.`;
+  if(v<0.4){
+    const dog={t:egimCumle(c,b1),n:'Eğim, açıklayıcı değişkendeki bir birimlik artışın bağımlı değişkende yarattığı ortalama değişmedir.'};
+    return {konu:'yorum',kok:`<p>Aşağıdaki model tahmin edilmiştir:</p>${eq}<p>${B1} katsayısının doğru yorumu hangisidir?</p>`,
+      secenek:opts(dog,[{t:ters,n:'Değişkenlerin rolü ters çevrilmiş. Modelde açıklanan değişken '+low(c.y)+'.',y:'Bağımlı ve bağımsız değişkeni ters okuma'},
+        {t:egimCumle(c,-b1),n:'Yön ters. Katsayının işaretine bakın.',y:'İşaret hatası'},
+        {t:`${c.x} %1 arttığında ${low(c.y)} ortalama %${f(Math.abs(b1),4)} ${b1<0?'azalır':'artar'}.`,n:'Bu, log-log modelin yorumudur. Burada iki değişken de düzey olarak yer alıyor.',y:'Düzey ile yüzde yorumunu karıştırma'},
+        {t:`${c.x} 1 ${c.xb} arttığında her bir ${c.birim} için ${low(c.y)} istisnasız ${f(Math.abs(b1),4)} ${c.yb} ${b1<0?'azalır':'artar'}.`,n:'Regresyon ortalama ilişkiyi verir; her birim için kesin bir değişme söylemez. Hata terimi bunu gösterir.',y:'Ortalama ilişkiyi kesin sanma'},
+        {t:`${c.x} 1 ${c.xb} arttığında ${low(c.y)} ${f(b0,4)} ${c.yb} olur.`,n:'Bu, sabit terimi eğim gibi okumaktır.',y:'Sabit ile eğimi karıştırma'}]),
+      adim:[{b:'Kim kimi açıklıyor?',h:`Eşitliğin solunda ${low(c.y)} var: açıklanan (bağımlı) değişken odur.`},{b:'İşaret',h:`${B1} = ${f(b1,4)} ${b1<0?'negatif: ters yönlü ilişki':'pozitif: aynı yönlü ilişki'}.`},{b:'Birimler',h:`${c.x} ${c.xb}, ${low(c.y)} ${c.yb} cinsinden. Yorum: <span class="hl">${egimCumle(c,b1)}</span>`}],
+      olcer:'Katsayıyı değişken adları, birimler ve yönle; X, Y demeden yorumlayabilme.'};
+  }
+  // söylenemez
+  const x1=c.xr[0]+c.xr[2]*rint(0,2),x2=x1+c.xr[2]*rint(2,4);const fark=b1*(x2-x1);
+  const dogrular=[
+    {t:`${B0}, ${low(c.sifir)} beklenen ${low(c.y)} değerini gösterir.`,n:'Doğru bir ifade: sabit terimin yorumu.'},
+    {t:`${B1}, ${low(c.x)} arttıkça ${low(c.y)} değerinin ortalama olarak ${b1<0?'azaldığını':'arttığını'} gösterir.`,n:'Doğru bir ifade: işaret yönü gösterir.'},
+    {t:`Modele göre ${low(c.x)} ${f(x2)} ${c.xb} olan bir ${c.birim} için tahmini ${low(c.y)}, ${f(x1)} ${c.xb} olana göre ${f(Math.abs(fark),2)} ${c.yb} ${fark<0?'daha düşüktür':'daha yüksektir'}.`,n:`Doğru bir ifade: ${f(b1,4)} · (${f(x2)} − ${f(x1)}) = ${f(fark,2)}.`},
+    {t:`n = ${n}, araştırmadaki gözlem (örneklem) sayısıdır.`,n:'Doğru bir ifade.'},
+    {t:`${up(c.y)} değerlerindeki değişimin yaklaşık yüzde ${f(r2*100,0)}’i ${low(c.x)} ile açıklanmaktadır.`,n:'Doğru bir ifade: R² yorumu.'}
+  ];
+  const yanlislar=[
+    {t:`R², ${low(c.x)} ile ${low(c.y)} arasındaki ilişkinin yönünü ve şiddetini gösterir.`,n:'R² yönü göstermez (her zaman 0 ile 1 arasındadır). Yön, eğimin işaretinden okunur.',y:'R²’nin yön gösterdiğini sanma'},
+    {t:`Modele göre ${low(c.x)} ${f(x2)} ${c.xb} olan bir ${c.birim} için tahmini ${low(c.y)}, ${f(x1)} ${c.xb} olana göre ${f(Math.abs(fark),2)} ${c.yb} ${fark<0?'daha yüksektir':'daha düşüktür'}.`,n:`Yön ters: fark ${f(b1,4)} · (${f(x2)} − ${f(x1)}) = ${f(fark,2)}.`,y:'Fark hesabında yön hatası'},
+    {t:`R² = ${fd(r2,2)} olduğuna göre ${low(c.x)} ${low(c.y)} değerini kesin olarak belirler.`,n:'R² uyumu gösterir; kesinlik ya da nedensellik göstermez.',y:'R²’yi nedensellik sanma'}
+  ];
+  const yan=pick(yanlislar);
+  return {konu:'yorum',kok:`<p>Aşağıdaki model tahmin edilmiştir:</p>${eq}<p>Modelle ilgili aşağıdaki ifadelerden hangisi <b>söylenemez</b>?</p>`,
+    secenek:opts({t:yan.t,n:'Doğru seçim: '+yan.n},sample(dogrular,4).map(x=>({...x,y:'Doğru ifadeyi yanlış sanma'}))),
+    adim:[{b:'Aranan',h:'Söylenemeyecek, yani yanlış olan ifade isteniyor. Her şıkkı modele göre sınayın.'},{b:'Yanlış ifade',h:yan.t+'<br><b>Neden:</b> '+yan.n},{b:'Fark hesabı nasıl yapılır?',h:`<span class="f">ΔŶ = β̂₁ · ΔX = ${f(b1,4)} · ${f(x2-x1)} = ${f(fark,2)}</span>`}],
+    olcer:'Katsayı, R² ve örneklem bilgisini birbirine karıştırmadan aynı modelde birlikte okuyabilme.'};
+};
+
+/* --- tahmin ve ters tahmin --- */
+G.tahmin=function(){
+  if(Math.random()<0.35)return G.ozet();
+  const c=pick(CTX);const b0=pick(c.b0),b1=pick(c.b1);
+  const x0=c.xr[0]+c.xr[2]*rint(1,Math.floor((c.xr[1]-c.xr[0])/c.xr[2])-1);const y0=b0+b1*x0;
+  const eq=`<p class="eq">${denklem(c,b0,b1)}</p>`;
+  if(Math.random()<0.5)
+    return {konu:'tahmin',kok:`<p>Aşağıdaki model tahmin edilmiştir:</p>${eq}<p>${up(c.x)} <b>${f(x0)} ${c.xb}</b> olan bir ${c.birim} için tahmini ${low(c.y)} kaç ${c.yb}dir?</p>`.replace(/ ₺dir/,' ₺’dir').replace(/ (gram|metre|puan|adet|saat|kişi|derece|kilometre)dir/,(m,a)=>' '+a+({gram:'dır',metre:'dir',puan:'dır',adet:'tir',saat:'tir',kişi:'dir',derece:'dir',kilometre:'dir'}[a])),
+      sayi:[{e:'Tahmini '+low(c.y),c:y0,d:2,tol:Math.max(0.01,Math.abs(y0)*0.002),diag:[{v:b1*x0,m:'Sabit terimi eklemeyi unuttunuz.',y:'Sabit terimi unutma'},{v:b0-b1*x0,m:'Eğimin işaretine dikkat.',y:'İşaret hatası'},{v:b0+b1,m:'Eğimi '+f(x0)+' ile çarpmadınız.',y:'Eğimi çarpmayı unutma'}]}],
+      adim:[{b:'Değeri yerine koyun',h:`<span class="f">${neg(b0)} ${sg(b1)} ${f(Math.abs(b1),4)} · ${f(x0)}</span>`},{b:'Hesap',h:`<span class="f">= ${f(b0,4)} ${sg(b1*x0)} ${f(Math.abs(b1*x0),4)} = <span class="hl">${f(y0,2)} ${c.yb}</span></span>`},{b:'Anlamı',h:'Bu, aynı değere sahip birimler için beklenen (ortalama) değerdir; tek bir birimin kesin değeri değildir.'}],
+      olcer:'Tahmin denklemini doğru sırayla kullanabilme.'};
+  return {konu:'tahmin',kok:`<p>Aşağıdaki model tahmin edilmiştir:</p>${eq}<p>Modele göre tahmini ${low(c.y)} değeri <b>${f(y0,2)} ${c.yb}</b> olan bir ${c.birim} için ${low(c.x)} kaç ${c.xb} olmalıdır?</p>`,
+    sayi:[{e:up(c.x),c:x0,d:2,tol:Math.max(0.01,Math.abs(x0)*0.002),diag:[{v:(y0+b0)/b1,m:'Sabit terimi karşı tarafa geçirirken işaret hatası yaptınız.',y:'Ters tahminde işaret hatası'},{v:y0/b1,m:'Önce sabit terimi çıkarmanız gerekiyor.',y:'Sabit terimi unutma'},{v:(y0-b0)*b1,m:'Eğimle çarpmadınız, bölmelisiniz.',y:'Ters işlem hatası'}]}],
+    adim:[{b:'Denklemi kurun',h:`<span class="f">${f(y0,2)} = ${neg(b0)} ${sg(b1)} ${f(Math.abs(b1),4)} · X</span>`},{b:'Sabiti karşıya geçirin',h:`<span class="f">${f(y0,2)} − (${f(b0,4)}) = ${f(y0-b0,4)} = ${f(b1,4)} · X</span>`},{b:'Eğime bölün',h:`<span class="f">X = ${f(y0-b0,4)} / ${f(b1,4)} = <span class="hl">${f(x0,2)} ${c.xb}</span></span>`}],
+    olcer:'Modeli tersinden kullanarak açıklayıcı değişkenin değerini bulabilme.'};
+};
+
+/* --- grafik bağlamları --- */
+const GCTX=[
+  {y:'Haftalık satış',yb:'adet',x:'Reklam harcaması',xb:'bin ₺',gx:1,gy:10,xmax:8,ymax:120,b0:[20,30,40],k:[1,2]},
+  {y:'Sınav notu',yb:'puan',x:'Günlük sosyal medya kullanımı',xb:'saat',gx:1,gy:10,xmax:7,ymax:100,b0:[80,90],k:[-1],neg:1},
+  {y:'Sınav notu',yb:'puan',x:'Haftalık ders çalışma süresi',xb:'saat',gx:2,gy:10,xmax:14,ymax:100,b0:[20,30,40],k:[1]},
+  {y:'Günlük dondurma satışı',yb:'adet',x:'Hava sıcaklığı',xb:'derece',gx:5,gy:20,xmax:40,ymax:200,b0:[0,20,40],k:[1]},
+  {y:'Görüş mesafesi',yb:'metre',x:'Sürücü yaşı',xb:'yıl',gx:10,gy:50,xmax:80,ymax:600,b0:[500,550],k:[-1],neg:1},
+  {y:'Aylık kira',yb:'bin ₺',x:'Daire büyüklüğü',xb:'metrekare',gx:20,gy:5,xmax:160,ymax:40,b0:[5,10],k:[1]}
+];
+function grafikVeri(g){
+  for(let t=0;t<300;t++){
+    const b0=pick(g.b0),k=pick(g.k);const b1=k*g.gy/g.gx;
+    const nx=g.xmax/g.gx;const xi=sample(Array.from({length:nx-1},(_,i)=>i+1),5).sort((a,b)=>a-b);
+    const xs=xi.map(i=>i*g.gx);const mx=mean(xs);if(Math.abs(mx/g.gx-Math.round(mx/g.gx))>1e-9)continue;
+    const e=ortogonalHata(xs,g.gy/ (Math.random()<0.5?1:1));if(!e)continue;
+    if(Math.max(...e.map(Math.abs))>2*g.gy)continue;
+    const ys=xs.map((x,i)=>b0+b1*x+e[i]);if(Math.min(...ys)<g.gy*0.5||Math.max(...ys)>g.ymax-g.gy)continue;
+    if(b0+b1*g.xmax<-g.gy||b0+b1*g.xmax>g.ymax+g.gy)continue;
+    const o=ols(xs.map((x,i)=>[x,ys[i]]));
+    return {b0,b1,xs,ys,e,o,pts:xs.map((x,i)=>[x,ys[i]])};
+  }
+  return null;
+}
+G.grafik=function(){
+  const g=pick(GCTX);const v=grafikVeri(g);if(!v)return G.grafik();
+  const id='g'+Math.random().toString(36).slice(2,7);
+  const P=plot({id,xmin:0,xmax:g.xmax,ymin:0,ymax:g.ymax,gx:g.gx,gy:g.gy,pts:v.pts,line:{b0:v.b0,b1:v.b1},xlab:`${g.x} (${g.xb})`,ylab:`${g.y} (${g.yb})`});
+  const yaz=(b0,b1)=>`Tahmini ${low(g.y)} = ${neg(b0)} ${sg(b1)} ${f(Math.abs(b1),4)} · ${low(g.x)}`;
+  const fig=`<div class="fig">${P.svg}</div><div class="legend"><span><span class="sw" style="background:var(--accent)"></span>Tahmin edilen regresyon doğrusu</span><span><span class="sw" style="background:var(--ink)"></span>Gözlemler</span></div>`;
+  if(Math.random()<0.55){
+    const first=v.pts[0];
+    return {konu:'grafik',kok:`<p>Grafikte ${low(g.x)} ile ${low(g.y)} gözlemleri ve tahmin edilen regresyon doğrusu verilmiştir. Izgarayı kullanarak tahmin edilen denklemi belirleyiniz.</p>${fig}`,
+      secenek:opts({t:yaz(v.b0,v.b1),n:'Doğru: dikey ekeni kestiği nokta sabit, iki ızgara noktası arasındaki dikey değişme / yatay değişme eğimdir.'},[
+        {t:yaz(v.b0,-v.b1),n:'Eğimin işareti ters: doğru '+(v.b1<0?'aşağı':'yukarı')+' iniyor/çıkıyor.',y:'Eğim işaretini grafikten yanlış okuma'},
+        {t:yaz(v.b0,1/v.b1),n:'Eğimi yatay değişme / dikey değişme olarak hesapladınız. Eğim = dikey değişme / yatay değişme.',y:'Eğimi ters hesaplama'},
+        {t:yaz(first[1],v.b1),n:'Sabit, ilk gözlemin değeri değildir; doğrunun dikey ekseni kestiği noktadır.',y:'Gözlem ile doğruyu karıştırma'},
+        {t:yaz(v.b0+v.b1*g.gx,v.b1),n:'Sabit, doğrunun '+low(g.x)+' sıfırken aldığı değerdir.',y:'Sabiti yanlış noktadan okuma'},
+        {t:yaz(-v.b0,v.b1),n:'Sabitin işareti ters.',y:'İşaret hatası'}],()=>({t:yaz(v.b0+pick([-2,-1,1,2,3])*g.gy,v.b1*pick([0.5,2,1.5])),n:'Bu doğru grafikteki doğrunun geçtiği ızgara noktalarıyla uyuşmuyor.',y:'Grafikten yanlış okuma'})),
+      adim:[{b:'1. Sabit',h:`Doğrunun dikey ekseni kestiği nokta (${low(g.x)} = 0): <span class="hl">${B0} = ${f(v.b0)}</span>`},
+        {b:'2. Doğru üzerinde iki nokta',h:`<span class="f">(0; ${f(v.b0)}) ve (${f(g.gx*2)}; ${f(v.b0+v.b1*g.gx*2)})</span>. Gözlemleri değil, doğrunun ızgaradan geçtiği noktaları kullanın.`},
+        {b:'3. Eğim',h:`<span class="f">${B1} = (${f(v.b0+v.b1*g.gx*2)} − ${f(v.b0)}) / (${f(g.gx*2)} − 0) = <span class="hl">${f(v.b1,4)}</span></span>`},
+        {b:'4. Denklem',h:`<span class="f">${yaz(v.b0,v.b1)}</span>`}],
+      olcer:'Gözlem noktaları ile tahmin doğrusunu ayırt ederek grafikten model okuyabilme.'};
+  }
+  const yh=v.b0+v.b1*(g.gx*pick([2,3,4,5].filter(i=>i*g.gx<g.xmax)));const xh=(yh-v.b0)/v.b1;
+  return {konu:'grafik',kok:`<p>Grafikte ${low(g.x)} ile ${low(g.y)} gözlemleri ve tahmin edilen regresyon doğrusu verilmiştir.</p>${fig}<p>Modele göre tahmini ${low(g.y)} değeri <b>${f(yh)} ${g.yb}</b> olan bir gözlem için ${low(g.x)} kaç ${g.xb} olur?</p>`,
+    sayi:[{e:up(g.x),c:xh,d:2,tol:0.01,diag:[{v:yh/v.b1,m:'Sabit terimi çıkarmayı unuttunuz.',y:'Sabit terimi unutma'},{v:(yh+v.b0)/v.b1,m:'Sabit terimi karşıya geçirirken işaret hatası.',y:'Ters tahminde işaret hatası'}]}],
+    adim:[{b:'1. Denklemi grafikten okuyun',h:`<span class="f">${yaz(v.b0,v.b1)}</span>`},{b:'2. Denklemi çözün',h:`<span class="f">${f(yh)} = ${neg(v.b0)} ${sg(v.b1)} ${f(Math.abs(v.b1),4)} · X → X = (${f(yh)} − ${f(v.b0)}) / ${f(v.b1,4)} = <span class="hl">${f(xh,2)}</span></span>`},{b:'3. Grafikte doğrulayın',h:'Dikey eksende bu değerden yatay bir çizgi çekin; doğruyu kestiği yerden aşağı inin.'}],
+    olcer:'Grafikten denklem kurup tersinden kullanabilme.'};
+};
+
+/* --- model seçimi (işaretler) --- */
+G.modelsec=function(){
+  const g=pick(GCTX);const v=grafikVeri(g);if(!v)return G.modelsec();
+  const P=plot({id:'m'+rint(1,1e6),xmin:0,xmax:g.xmax,ymin:0,ymax:g.ymax,gx:g.gx,gy:g.gy,pts:v.pts,line:null,xlab:`${g.x} (${g.xb})`,ylab:`${g.y} (${g.yb})`});
+  const yaz=(b0,b1)=>`Tahmini ${low(g.y)} = ${neg(b0)} ${sg(b1)} ${f(Math.abs(b1),4)} · ${low(g.x)}`;
+  const uzak=v.b0+(v.b0>g.ymax/2?-1:1)*g.gy*4;
+  return {konu:'grafik',kok:`<p>Grafikte ${low(g.x)} ile ${low(g.y)} arasındaki ilişkiye ait gözlemler verilmiştir.</p><div class="fig">${P.svg}</div><p>Bu gözlemlere ait tahmin edilen model aşağıdakilerden hangisi olabilir?</p>`,
+    secenek:opts({t:yaz(v.b0,v.b1),n:'Gözlemlerin eğilimi ve dikey eksene yakınlaştıkları düzey bu denklemle uyumlu.'},[
+      {t:yaz(v.b0,-v.b1),n:'Eğimin işareti gözlemlerin eğilimiyle çelişiyor.',y:'Eğim işaretini grafikten yanlış okuma'},
+      {t:yaz(-v.b0,v.b1),n:'Negatif sabit, gözlemlerin bulunduğu düzeyle uyumsuz.',y:'Sabitin işaretini grafikten yanlış okuma'},
+      {t:yaz(-v.b0,-v.b1),n:'Hem sabit hem eğim işareti grafikle çelişiyor.',y:'İşaret hatası'},
+      {t:yaz(uzak,v.b1),n:'Eğim doğru ama bu sabitle doğru, gözlemlerin çok '+(uzak>v.b0?'üstünden':'altından')+' geçerdi.',y:'Sabitin büyüklüğünü grafikle karşılaştırmama'}],()=>{const u2=v.b0+pick([-6,-5,5,6])*g.gy;return {t:yaz(u2,v.b1*pick([1,-1])),n:'Bu sabitle doğru gözlemlerin bulunduğu düzeyden çok uzaktan geçerdi.',y:'Sabitin büyüklüğünü grafikle karşılaştırmama'};}),
+    adim:[{b:'1. Eğilim',h:`${up(g.x)} arttıkça gözlemler ${v.b1<0?'aşağı iniyor: eğim negatif':'yukarı çıkıyor: eğim pozitif'}.`},{b:'2. Düzey',h:`Gözlemleri sola doğru uzatırsak dikey ekseni yaklaşık ${f(v.b0)} civarında keser: sabit pozitif ve bu büyüklükte olmalı.`},{b:'3. Sağlama',h:`Bir gözlem seçip denklemde deneyin: ${low(g.x)} = ${f(v.xs[2])} için tahmin ${f(v.b0+v.b1*v.xs[2])}; gözlem ${f(v.ys[2])}.`}],
+    olcer:'Sayısal hesap yapmadan grafikteki eğilimden katsayıların işaret ve büyüklüğünü kestirebilme.'};
+};
+
+/* --- kareler toplamı --- */
+const MCTX=[
+  {y:'Final notu',x:['Vize notu','Uyku süresi','Stres puanı'],n:[180,240,275]},
+  {y:'Hane tüketim harcaması',x:['Gelir','Hane büyüklüğü','Kredi kartı limiti'],n:[150,200,320]},
+  {y:'Aylık ücret',x:['Eğitim süresi','Deneyim','Haftalık çalışma saati'],n:[300,450,526]},
+  {y:'Konut fiyatı',x:['Metrekare','Oda sayısı','Binanın yaşı'],n:[120,250,400]}
+];
+G.kareler=function(){
+  const v=Math.random();
+  if(v<0.3)return G.karegorsel();
+  if(v<0.45){
+    const D={TKT:'Bağımlı değişkenin gözlenen değerlerinin ortalamasından sapmalarının kareleri toplamıdır; toplam değişimi ölçer.',AKT:'Tahmin edilen değerlerin bağımlı değişkenin ortalamasından sapmalarının kareleri toplamıdır; modelin açıkladığı değişimi ölçer.',KKT:'Kalıntıların kareleri toplamıdır; modelin açıklayamadığı değişimi ölçer.'};
+    const sira=shuffle(['TKT','AKT','KKT']);const kolon=shuffle(['AKT','KKT','TKT']);
+    const dog=kolon.map(k=>['I','II','III'][sira.indexOf(k)]).join(' – ');
+    const yan=[];for(let t=0;t<30;t++){const p=shuffle(['I','II','III']).join(' – ');if(p!==dog)yan.push({t:p,n:'Sıralama tanımlarla eşleşmiyor.',y:'Kareler toplamlarını karıştırma'});}
+    return {konu:'kareler',kok:`<ul class="stmts">${sira.map((k,i)=>`<li><b class="rn">${['I','II','III'][i]}.</b>${D[k]}</li>`).join('')}</ul><p>Yukarıdaki tanımların sırasıyla <b>${kolon.join(', ')}</b> kavramlarına karşılık geldiği seçenek hangisidir?</p>`,
+      secenek:opts({t:dog,n:'Doğru.'},yan),
+      adim:sira.map((k,i)=>({b:`${['I','II','III'][i]}. tanım → ${k}`,h:D[k]})).concat([{b:'Akılda tutun',h:'<span class="f">TKT = Σ(Y − Ȳ)², AKT = Σ(Ŷ − Ȳ)², KKT = Σû² = Σ(Y − Ŷ)², TKT = AKT + KKT</span>'}]),
+      olcer:'Üç kareler toplamını formül harflerinden değil, neyi ölçtüklerinden tanıyabilme.'};
+  }
+  const m=pick(MCTX);const n=pick(m.n);const tkt=pick([1200,2500,4800,6400,9000,12500,15000]);const r2=pick([0.32,0.45,0.6,0.64,0.68,0.75,0.82]);
+  const akt=tkt*r2,kkt=tkt-akt;
+  const mod=`<p class="eq" style="font-size:16px">${m.y} = β<sub>0</sub> + β<sub>1</sub> · ${m.x[0]} + β<sub>2</sub> · ${m.x[1]} + β<sub>3</sub> · ${m.x[2]} + u</p>`;
+  const w=pick(['akt','r2a','r2b']);
+  if(w==='akt')return {konu:'kareler',kok:`<p>Aşağıdaki model n = ${n} gözlemle tahmin edilmiş ve R² = ${fd(r2,2)} bulunmuştur. TKT = Σ(Y − Ȳ)² = ${f(tkt)}’dir.</p>${mod}<p>Kalıntı kareler toplamı (KKT) kaçtır?</p>`,
+    sayi:[{e:'KKT',c:kkt,d:2,tol:0.5,diag:[{v:akt,m:'Bu AKT. KKT açıklanamayan kısımdır: KKT = TKT · (1 − R²).',y:'AKT ile KKT’yi karıştırma'},{v:tkt/r2,m:'R²’ye bölmek yanlış.',y:'R² formülünü yanlış kurma'},{v:r2*kkt,m:'Hesapta bir adım karışmış.'}]}],
+    adim:[{b:'1. AKT',h:`<span class="f">R² = AKT / TKT → AKT = R² · TKT = ${fd(r2,2)} · ${f(tkt)} = ${f(akt)}</span>`},{b:'2. KKT',h:`<span class="f">KKT = TKT − AKT = ${f(tkt)} − ${f(akt)} = <span class="hl">${f(kkt)}</span></span>`},{b:'3. Yorum',h:`${m.y} değişkenindeki değişimin yüzde ${f(r2*100,0)}’i modeldeki değişkenlerle açıklanır; yüzde ${f((1-r2)*100,0)}’i açıklanamaz.`}],
+    olcer:'TKT = AKT + KKT özdeşliğini ve R²’nin bu parçalarla ilişkisini kullanabilme.'};
+  const verilen=w==='r2a'?`AKT = ${f(akt)} ve KKT = ${f(kkt)}`:`TKT = ${f(tkt)} ve KKT = ${f(kkt)}`;
+  return {konu:'kareler',kok:`<p>Aşağıdaki model n = ${n} gözlemle tahmin edilmiştir. Tahmin sonucunda ${verilen} bulunmuştur.</p>${mod}<p>Modelin belirlilik katsayısı (R²) kaçtır?</p>`,
+    sayi:[{e:'R²',c:r2,d:2,tol:0.005,diag:[{v:kkt/tkt,m:'KKT / TKT açıklanamayan orandır.',y:'R²’yi KKT / TKT sanma'},{v:akt/kkt,m:'Payda TKT olmalı (AKT + KKT).',y:'R² formülünü yanlış kurma'},{v:kkt/akt,m:'Payda TKT olmalı.',y:'R² formülünü yanlış kurma'}]}],
+    adim:[w==='r2a'?{b:'1. TKT',h:`<span class="f">TKT = AKT + KKT = ${f(akt)} + ${f(kkt)} = ${f(tkt)}</span>`}:{b:'1. AKT',h:`<span class="f">AKT = TKT − KKT = ${f(tkt)} − ${f(kkt)} = ${f(akt)}</span>`},
+      {b:'2. R²',h:`<span class="f">R² = AKT / TKT = ${f(akt)} / ${f(tkt)} = <span class="hl">${fd(r2,2)}</span></span> ya da <span class="f">1 − KKT / TKT = 1 − ${f(kkt)} / ${f(tkt)}</span>`},
+      {b:'3. Yorum',h:`${m.y} değişkenindeki değişimin yüzde ${f(r2*100,0)}’i ${m.x.join(', ')} değişkenleri ile açıklanmaktadır.`}],
+    olcer:'Verilen parçalardan eksik kareler toplamını bulup R²’yi yorumlayabilme.'};
+};
+
+/* --- grafikten kareler toplamı (görsel) --- */
+G.karegorsel=function(){
+  const g=pick(GCTX.filter(x=>x.gy<=20));const v=grafikVeri(g);if(!v)return G.karegorsel();
+  const yh=v.xs.map(x=>v.b0+v.b1*x),my=mean(v.ys);
+  const o=v.o;
+  const id='k'+rint(1,1e6);
+  const draw=segs=>plot({id,xmin:0,xmax:g.xmax,ymin:0,ymax:g.ymax,gx:g.gx,gy:g.gy,pts:v.pts,line:{b0:v.b0,b1:v.b1},mean:my,segs,xlab:`${g.x} (${g.xb})`,ylab:`${g.y} (${g.yb})`}).svg;
+  const tbl=(cols)=>`<div class="tblwrap"><table class="t"><tr><th>Gözlem</th><th>Y</th><th>Ŷ</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${v.xs.map((x,i)=>`<tr><td>${i+1}</td><td>${f(v.ys[i])}</td><td>${f(yh[i])}</td>${cols.map(c=>`<td>${f(c[1](i))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  return {konu:'kareler',kok:`<p>Grafikte beş gözlem, tahmin edilen regresyon doğrusu (mavi) ve bağımlı değişkenin ortalaması (kesikli çizgi, Ȳ = ${f(my)}) verilmiştir. Gözlemler ve doğru ızgara noktalarından geçmektedir.</p>`,
+    etkilesim:(el)=>{
+      let s={tot:false,exp:false,res:false};
+      el.innerHTML=`<div class="toggles"><button data-k="tot">Y − Ȳ (toplam)</button><button data-k="exp">Ŷ − Ȳ (açıklanan)</button><button data-k="res">Y − Ŷ (kalıntı)</button></div><div class="fig"></div><div class="legend"><span><span class="sw" style="background:var(--c3)"></span>Toplam sapma</span><span><span class="sw" style="background:var(--ok)"></span>Açıklanan sapma</span><span><span class="sw" style="background:var(--bad)"></span>Kalıntı</span></div>`;
+      const fig=el.querySelector('.fig');const r=()=>{fig.innerHTML=draw(s);el.querySelectorAll('.toggles button').forEach(b=>b.classList.toggle('on',s[b.dataset.k]));};
+      el.querySelectorAll('.toggles button').forEach(b=>b.onclick=()=>{s[b.dataset.k]=!s[b.dataset.k];r();});r();
+    },
+    kok2:'<p>Düğmelerle sapmaları açıp kapatabilirsiniz. Izgarayı kullanarak aşağıdakileri hesaplayınız.</p>',
+    sayi:[
+      {e:'KKT = Σ(Y − Ŷ)²',c:o.kkt,d:2,tol:0.5,diag:[{v:0,m:'Kalıntıların toplamı sıfırdır; ama kareleri toplamı sıfır olmaz.',y:'Σû ile Σû²’yi karıştırma'},{v:o.akt,m:'Bu AKT.',y:'AKT ile KKT’yi karıştırma'},{v:sum(v.e.map(Math.abs)),m:'Kalıntıların karesini almadınız.',y:'Kare almayı unutma'}]},
+      {e:'TKT = Σ(Y − Ȳ)²',c:o.tkt,d:2,tol:0.5,diag:[{v:o.akt,m:'Bu AKT; TKT gözlemlerin ortalamadan sapmalarıdır.',y:'Kareler toplamlarını karıştırma'}]},
+      {e:'R²',c:o.r2,d:4,tol:0.005,diag:[{v:o.kkt/o.tkt,m:'KKT / TKT açıklanamayan orandır.',y:'R²’yi KKT / TKT sanma'}]}],
+    adim:[
+      {b:'1. Kalıntılar (kırmızı)',h:`Her gözlemin doğruya dikey uzaklığı:${tbl([['û = Y − Ŷ',i=>v.ys[i]-yh[i]],['û²',i=>(v.ys[i]-yh[i])**2]])}<span class="f">KKT = <span class="hl">${f(o.kkt)}</span></span>`},
+      {b:'2. Toplam sapmalar (turuncu)',h:`${tbl([['Y − Ȳ',i=>v.ys[i]-my],['(Y − Ȳ)²',i=>(v.ys[i]-my)**2]])}<span class="f">TKT = <span class="hl">${f(o.tkt)}</span></span>`},
+      {b:'3. Açıklanan sapmalar (yeşil)',h:`${tbl([['Ŷ − Ȳ',i=>yh[i]-my],['(Ŷ − Ȳ)²',i=>(yh[i]-my)**2]])}<span class="f">AKT = ${f(o.akt)}</span><br>Kontrol: <span class="f">${f(o.tkt)} = ${f(o.akt)} + ${f(o.kkt)}</span>`},
+      {b:'4. R²',h:`<span class="f">R² = AKT / TKT = ${f(o.akt)} / ${f(o.tkt)} = <span class="hl">${f(o.r2,4)}</span></span><br>Grafikte yeşil çubuklar turuncunun ne kadarını kaplıyorsa R² o kadar büyüktür.`}],
+    olcer:'Kareler toplamlarını grafikte görülen uzaklıklar olarak düşünebilme; formülü görsel anlama bağlama.'};
+};
+
+/* --- R² sezgisi --- */
+G.r2sezgi=function(){
+  const v=Math.random();
+  if(v<0.5){
+    const akt=pick([60,80,120,150,240]),kkt=pick([40,60,80,100]);const k=pick([0.5,2]);const kk=kkt*k*k;const r0=akt/(akt+kkt),r1=akt/(akt+kk);
+    const yon=k<1?'yarı yarıya doğruya yaklaştırılıyor':'doğrudan iki kat uzaklaştırılıyor';
+    return {konu:'r2',kok:`<p>Bir regresyonda AKT = ${akt}, KKT = ${kkt} bulunmuştur. Şimdi her gözlem, tahmin edilen doğru sabit kalacak biçimde dikey yönde ${yon} (bütün kalıntılar ${k<1?'yarıya iner':'iki katına çıkar'}).</p><p>Yeni durumda R² kaç olur?</p>`,
+      sayi:[{e:'Yeni R²',c:r1,d:4,tol:0.005,diag:[{v:akt/(akt+kkt*k),m:'Kalıntı '+(k<1?'yarıya':'iki katına')+' inince karesi '+(k<1?'dörtte birine':'dört katına')+' iner/çıkar. KKT kalıntıların karelerinin toplamıdır.',y:'Kare etkisini atlama'},{v:r0,m:'R² değişir: kalıntılar değişti, KKT değişti.',y:'Uzaklık değişince R²’nin sabit kaldığını sanma'},{v:r0*(1/k),m:'R² kalıntıyla ters orantılı değildir; KKT ve TKT üzerinden hesaplayın.'}]}],
+      adim:[{b:'1. Başlangıç',h:`<span class="f">R² = ${akt} / (${akt} + ${kkt}) = ${f(r0,4)}</span>`},{b:'2. Kalıntılar değişince KKT',h:`Her kalıntı ${k} katına çıkarsa karesi ${k*k} katına çıkar: <span class="f">KKT′ = ${kkt} · ${f(k*k,2)} = ${f(kk)}</span>. Doğru sabit kaldığı için AKT değişmez.`},{b:'3. Yeni R²',h:`<span class="f">R² = ${akt} / (${akt} + ${f(kk)}) = <span class="hl">${f(r1,4)}</span></span>. Gözlemler doğruya yaklaştıkça R² 1’e yaklaşır.`}],
+      olcer:'R²’nin gözlemlerin doğruya uzaklığına nasıl tepki verdiğini sayısal olarak kurabilme.'};
+  }
+  const c=pick(CTX.filter(x=>x.xb==='bin ₺'||x.yb==='bin ₺'));const b1=pick(c.b1);const r2=pick([0.48,0.56,0.63,0.71]);
+  const xBin=c.xb==='bin ₺';
+  const yeniB1=xBin?b1/1000:b1*1000;
+  const t=xBin?`${c.x} bin ₺ yerine ₺ cinsinden`:`${c.y} bin ₺ yerine ₺ cinsinden`;
+  return {konu:'r2',kok:`<p class="eq">${denklem(c,pick(c.b0),b1)}</p><p>R² = ${fd(r2,2)} bulunmuştur. Araştırmacı modeli, ${t} ölçerek yeniden tahmin ediyor. Hangisi doğrudur?</p>`,
+    secenek:opts({t:`Eğim ${f(yeniB1,6)} olur; R² ${fd(r2,2)} olarak kalır.`,n:'Birim değişimi katsayının büyüklüğünü değiştirir; açıklanan oran değişmez.'},[
+      {t:`Eğim ${f(b1,4)} olarak kalır; R² ${fd(r2,2)} olarak kalır.`,n:'Ölçek değişirse eğimin sayısal değeri de değişir.',y:'Birim değişiminin eğimi etkilemediğini sanma'},
+      {t:`Eğim ${f(yeniB1,6)} olur; R² de 1000 kat ${xBin?'küçülür':'büyür'}.`,n:'R² bir orandır; birimden bağımsızdır.',y:'R²’nin birimle değiştiğini sanma'},
+      {t:`Eğim ${f(xBin?b1*1000:b1/1000,6)} olur; R² ${fd(r2,2)} olarak kalır.`,n:'Ölçek değişiminin yönü ters: '+(xBin?'açıklayıcı değişkenin birimi küçülünce (₺), her ₺ için etki 1000’de birine iner.':'bağımlı değişken ₺ olunca etki 1000 katına çıkar.'),y:'Ölçek yönünü ters kurma'},
+      {t:`Eğim ve R² değişmez; yalnız sabit terim değişir.`,n:'Eğim değişir; sabit terim '+(xBin?'değişmez':'de 1000 katına çıkar')+'.',y:'Birim değişiminin eğimi etkilemediğini sanma'}]),
+    adim:[{b:'1. Eğime ne olur?',h:xBin?`Açıklayıcı değişken 1000 kat büyük sayılarla ölçülür. Aynı etkiyi verebilmek için eğim 1000’e bölünür: <span class="f">${f(b1,4)} / 1000 = ${f(yeniB1,6)}</span>`:`Bağımlı değişken 1000 kat büyük sayılarla ölçülür. Bütün katsayılar 1000 ile çarpılır: <span class="f">${f(b1,4)} · 1000 = ${f(yeniB1,6)}</span>`},{b:'2. R²’ye ne olur?',h:'AKT ve TKT aynı oranda değişir (ya da hiç değişmez). Oranları, yani R², aynı kalır.'}],
+    olcer:'R²’nin birimsiz bir oran, eğimin birime bağlı bir büyüklük olduğunu anlayabilme.'};
+};
+
+/* --- logaritmik modeller --- */
+const LCTX={
+  ld:[{y:'Maaş',x:'Eğitim süresi',xb:'yıl',b:[0.04,0.06,0.08,0.11]},{y:'Kira',x:'Dairenin metrekaresi',xb:'metrekare',b:[0.005,0.008,0.012]},{y:'Şirket değeri',x:'Ar-Ge çalışanı sayısı',xb:'kişi',b:[0.02,0.03,0.05]}],
+  dl:[{y:'Sağlık harcaması',yb:'₺',x:'Kişi başına gelir',b:[1200,4500,45000]},{y:'Sınav puanı',yb:'puan',x:'Ders çalışma süresi',b:[8,12,25]},{y:'Günlük satış',yb:'adet',x:'Reklam harcaması',b:[150,300,600]}],
+  ll:[{y:'Talep miktarı',x:'Fiyat',b:[-0.3,-0.8,-1.2,-1.5]},{y:'Üretim',x:'Sermaye',b:[0.35,0.4,0.6]},{y:'İthalat',x:'Milli gelir',b:[1.2,1.6,1.98]}],
+  dd:[{y:'Tüketim',yb:'bin ₺',x:'Gelir',xb:'bin ₺',b:[0.6,0.75,0.8]},{y:'Satış',yb:'adet',x:'Reklam harcaması',xb:'bin ₺',b:[4,6,9]}]
+};
+G.log=function(){
+  const tur=pick(['ld','dl','ll','dd']);const c=pick(LCTX[tur]);const b=pick(c.b);const a=tur==='dl'?pick([-2500,-60,40,120]):tur==='dd'?pick([-1500,20,50]):pick([0.81,2.4,4.5,10.242]);
+  const ab=Math.abs(b),yon=b<0?'azalır':'artar',ters=b<0?'artar':'azalır';
+  const y=low(c.y),x=low(c.x);
+  let eq,dog;
+  const lnY=`ln(${c.y})`,lnX=`ln(${c.x})`;
+  if(tur==='ld'){eq=`${lnY} = ${f(a,4)} ${sg(b)} ${f(ab,4)} · ${c.x}`;dog=`${c.x} 1 ${c.xb} arttığında ${y} yaklaşık %${f(ab*100,4)} ${yon}.`;}
+  if(tur==='dl'){eq=`${c.y} = ${neg(a)} ${sg(b)} ${f(ab,4)} · ${lnX}`;dog=`${c.x} %1 arttığında ${y} yaklaşık ${f(ab/100,4)} ${c.yb} ${yon}.`;}
+  if(tur==='ll'){eq=`${lnY} = ${f(a,4)} ${sg(b)} ${f(ab,4)} · ${lnX}`;dog=`${c.x} %1 arttığında ${y} yaklaşık %${f(ab,4)} ${yon}.`;}
+  if(tur==='dd'){eq=`${c.y} = ${neg(a)} ${sg(b)} ${f(ab,4)} · ${c.x}`;dog=`${c.x} 1 ${c.xb} arttığında ${y} ortalama ${f(ab,4)} ${c.yb} ${yon}.`;}
+  const ad={ld:'Log-düzey (yarı esnek)',dl:'Düzey-log',ll:'Log-log (esneklik)',dd:'Düzey-düzey (doğrusal)'};
+  const kural={ld:'Yalnız bağımlı değişken logaritmik: 1 birim artış → bağımlı değişkende yaklaşık %(100 · β) değişme.',dl:'Yalnız açıklayıcı değişken logaritmik: %1 artış → bağımlı değişkende (β / 100) birim değişme.',ll:'İki taraf da logaritmik: %1 artış → bağımlı değişkende %β değişme. β esnekliktir.',dd:'Logaritma yok: 1 birim artış → β birim değişme.'};
+  const u=c.xb||'birim',yb=c.yb||'birim';
+  const yanlis=[
+    {t:`${c.x} 1 ${u} arttığında ${y} yaklaşık %${f(ab,4)} ${yon}.`,n:'Log-düzey modelde katsayı 100 ile çarpılarak yüzdeye çevrilir.',y:'Log modelde 100 çarpanını unutma'},
+    {t:`${c.x} %1 arttığında ${y} yaklaşık ${f(ab,4)} ${yb} ${yon}.`,n:'Düzey-log modelde katsayı 100’e bölünür.',y:'Log modelde 100 bölenini unutma'},
+    {t:`${c.x} %1 arttığında ${y} yaklaşık %${f(ab*100,4)} ${yon}.`,n:'Log-log modelde katsayı doğrudan yüzde değişmedir; 100 ile çarpılmaz.',y:'Esnekliği 100 ile çarpma'},
+    {t:`${c.x} 1 ${u} arttığında ${y} ortalama ${f(ab,4)} ${yb} ${yon}.`,n:'Bu düzey-düzey modelin yorumudur; modelde logaritma var.',y:'Logaritmayı görmezden gelme'},
+    {t:`${c.x} %1 arttığında ${y} yaklaşık %${f(ab,4)} ${ters}.`,n:'Yön ters.',y:'İşaret hatası'},
+    {t:`${up(lnX)} 1 birim arttığında ${lnY.toLocaleLowerCase('tr-TR')} %${f(ab,4)} ${yon}.`,n:'Yorum logaritmalar üzerinden değil, değişkenlerin kendileri üzerinden yapılır.',y:'Yorumu logaritma üzerinden yapma'}
+  ].filter(w=>w.t!==dog);
+  if(Math.random()<0.65)
+    return {konu:'log',kok:`<p>Aşağıdaki model tahmin edilmiştir:</p><p class="eq">${eq}</p><p>Eğim katsayısının doğru yorumu aşağıdakilerden hangisidir?</p>`,
+      secenek:opts({t:dog,n:'Doğru. '+kural[tur]},shuffle(yanlis)),
+      adim:[{b:'1. Logaritma nerede?',h:`Bağımlı değişken: ${tur==='ld'||tur==='ll'?'logaritmik':'düzey'}. Açıklayıcı değişken: ${tur==='dl'||tur==='ll'?'logaritmik':'düzey'}. Model türü: <b>${ad[tur]}</b>.`},{b:'2. Kural',h:kural[tur]},{b:'3. Yorum',h:`<span class="hl">${dog}</span>`},
+        {b:'Dört model bir arada',h:'<div class="tblwrap"><table class="t"><tr><th>Model</th><th>Açıklayıcı değişken</th><th>Bağımlı değişkendeki etki</th></tr><tr><td class="l">Düzey-düzey</td><td>+1 birim</td><td>β birim</td></tr><tr><td class="l">Log-düzey</td><td>+1 birim</td><td>%(100 · β)</td></tr><tr><td class="l">Düzey-log</td><td>+%1</td><td>(β / 100) birim</td></tr><tr><td class="l">Log-log</td><td>+%1</td><td>%β</td></tr></table></div>'}],
+      olcer:'Logaritmanın nerede olduğuna bakarak birim ve yüzde yorumunu doğru kurabilme.'};
+  // ters soru: yorumdan modele
+  const eqs={ld:`${lnY} = ${f(a,4)} ${sg(b)} ${f(ab,4)} · ${c.x}`,dl:`${c.y} = ${f(a,4)} ${sg(b)} ${f(ab,4)} · ${lnX}`,ll:`${lnY} = ${f(a,4)} ${sg(b)} ${f(ab,4)} · ${lnX}`,dd:`${c.y} = ${f(a,4)} ${sg(b)} ${f(ab,4)} · ${c.x}`};
+  const diger=Object.keys(eqs).filter(k=>k!==tur).map(k=>({t:eqs[k],n:`Bu ${ad[k].toLocaleLowerCase('tr-TR')} model; yorumu farklıdır: ${kural[k]}`,y:'Model türünü karıştırma'}));
+  const isaret={t:eqs[tur].replace(sg(b)+' ',(b<0?'+':'−')+' '),n:'Model türü doğru ama yön ters.',y:'İşaret hatası'};
+  return {konu:'log',kok:`<p>“<b>${dog}</b>” yorumu aşağıdaki tahmin edilmiş modellerden hangisine aittir?</p>`,
+    secenek:opts({t:eqs[tur],n:'Doğru. '+kural[tur]},[...diger,isaret]),
+    adim:[{b:'1. Yorumdaki ipuçları',h:`Açıklayıcı değişken ${/%1 arttığında/.test(dog)?'yüzde':'birim'} olarak, bağımlı değişken ${/yaklaşık %/.test(dog)?'yüzde':'birim'} olarak değişiyor.`},{b:'2. Logaritmayı yerleştirin',h:'Yüzde ile değişen tarafta logaritma vardır.'},{b:'3. Sonuç',h:`<span class="f">${eqs[tur]}</span> (${ad[tur]})`}],
+    olcer:'Yorumdan geriye giderek model türünü kurabilme; dört modeli bir sistem olarak görebilme.'};
+};
+
+/* --- çoklu regresyon --- */
+const CCTX=[
+  {y:'Üniversite not ortalaması',yb:'puan',v:[{ad:'Aylık bilgisayar başında geçen süre',b:-0.004,u:'saat',r:[60,200,5]},{ad:'Giriş sınavı puanı',b:0.006,u:'puan',r:[300,480,10]}],b0:0.9,d:3},
+  {y:'Aylık ücret',yb:'bin ₺',v:[{ad:'Eğitim süresi',b:1.6,u:'yıl',r:[8,18,1]},{ad:'Deneyim',b:0.9,u:'yıl',r:[0,25,1]},{ad:'Haftalık çalışma süresi',b:0.15,u:'saat',r:[35,55,5]}],b0:4,d:2},
+  {y:'Günlük uyku süresi',yb:'saat',v:[{ad:'Haftalık çalışma süresi',b:-0.02,u:'saat',r:[20,60,5]},{ad:'Eğitim süresi',b:-0.03,u:'yıl',r:[8,18,1]},{ad:'Yaş',b:0.01,u:'yıl',r:[20,60,5]}],b0:8.9,d:3},
+  {y:'Konut fiyatı',yb:'bin ₺',v:[{ad:'Metrekare',b:22,u:'metrekare',r:[60,180,10]},{ad:'Oda sayısı',b:150,u:'oda',r:[1,5,1]},{ad:'Binanın yaşı',b:-35,u:'yıl',r:[0,40,5]}],b0:400,d:1},
+  {y:'Eğitim süresi',yb:'yıl',v:[{ad:'Kardeş sayısı',b:-0.09,u:'kişi',r:[0,5,1]},{ad:'Annenin eğitim süresi',b:0.13,u:'yıl',r:[5,16,1]},{ad:'Babanın eğitim süresi',b:0.21,u:'yıl',r:[5,16,1]}],b0:10.4,d:3}
+];
+G.coklu=function(){
+  const c=pick(CCTX);
+  const eq=`Tahmini ${low(c.y)} = ${f(c.b0,4)} ${c.v.map(v=>`${sg(v.b)} ${f(Math.abs(v.b),4)} · ${low(v.ad)}`).join(' ')}`;
+  const val=v=>v.r[0]+v.r[2]*rint(0,Math.floor((v.r[1]-v.r[0])/v.r[2]));
+  const w=Math.random();
+  if(w<0.5){
+    const A=c.v.map(val),Bv=A.slice();const k=sample(c.v.map((_,i)=>i),Math.random()<0.5?1:2);
+    k.forEach(i=>{let nv;do{nv=val(c.v[i]);}while(nv===A[i]);Bv[i]=nv;});
+    const fark=sum(c.v.map((v,i)=>v.b*(Bv[i]-A[i])));
+    const ozell=(arr)=>c.v.map((v,i)=>`${low(v.ad)} ${f(arr[i])} ${v.u}`).join(', ');
+    const sadeceBir=c.v[k[0]].b*(Bv[k[0]]-A[k[0]]);
+    const diag=[{v:fark+c.b0,m:'İki kişi arasındaki farkta sabit terim birbirini götürür; eklenmez.',y:'Farkta sabiti ekleme'},{v:-fark,m:'Farkın yönünü ters aldınız.',y:'Fark hesabında yön hatası'},{v:sum(c.v.map((v,i)=>v.b*Bv[i])),m:'Bu ikinci kişinin tahmininin sabit hariç kısmı; fark için ilk kişinin tahminini çıkarmalısınız.',y:'Fark ile düzeyi karıştırma'}];
+    if(k.length>1)diag.push({v:sadeceBir,m:'Yalnız bir değişkendeki farkı hesaba kattınız; iki değişken farklı.',y:'Değişkenlerden birini atlama'});
+    return {konu:'coklu',kok:`<p>Aşağıdaki model tahmin edilmiştir:</p><p class="eq" style="font-size:16px">${eq}</p><p><b>A kişisi:</b> ${ozell(A)}.<br><b>B kişisi:</b> ${ozell(Bv)}.</p><p>Modele göre B’nin tahmini ${low(c.y)} değeri A’nınkinden ne kadar farklıdır (B − A)?</p>`,
+      sayi:[{e:'Fark (B − A), '+c.yb,c:fark,d:c.d,tol:Math.pow(10,-c.d),diag}],
+      adim:[{b:'1. Neyin değiştiğine bakın',h:`Farklı olan değişken(ler): ${k.map(i=>low(c.v[i].ad)).join(' ve ')}. Diğerleri aynı olduğundan katkıları birbirini götürür (diğer değişkenler sabit: ceteris paribus).`},
+        {b:'2. Her farkı katsayıyla çarpın',h:k.map(i=>`<span class="f">${f(c.v[i].b,4)} · (${f(Bv[i])} − ${f(A[i])}) = ${f(c.v[i].b*(Bv[i]-A[i]),4)}</span>`).join('<br>')},
+        {b:'3. Toplayın',h:`<span class="f">ΔŶ = <span class="hl">${f(fark,c.d)} ${c.yb}</span></span>. Sabit terim farkta yer almaz.`}],
+      olcer:'Çoklu regresyonda “diğer değişkenler sabitken” fikrini fark hesabıyla somutlaştırabilme.'};
+  }
+  const A=c.v.map(val);const y=c.b0+sum(c.v.map((v,i)=>v.b*A[i]));
+  return {konu:'coklu',kok:`<p>Aşağıdaki model tahmin edilmiştir:</p><p class="eq" style="font-size:16px">${eq}</p><p>${c.v.map((v,i)=>`${v.ad} ${f(A[i])} ${v.u}`).join(', ')} olan bir kişi için tahmini ${low(c.y)} kaçtır?</p>`,
+    sayi:[{e:'Tahmini '+low(c.y)+', '+c.yb,c:y,d:c.d,tol:Math.pow(10,-c.d),diag:[{v:y-c.b0,m:'Sabit terimi eklemeyi unuttunuz.',y:'Sabit terimi unutma'},{v:c.b0+sum(c.v.map((v,i)=>Math.abs(v.b)*A[i])),m:'Negatif katsayıların işaretini dikkate almadınız.',y:'İşaret hatası'}]}],
+    adim:[{b:'1. Her değişkenin katkısı',h:c.v.map((v,i)=>`<span class="f">${f(v.b,4)} · ${f(A[i])} = ${f(v.b*A[i],4)}</span>`).join('<br>')},{b:'2. Sabit ile toplayın',h:`<span class="f">${f(c.b0,4)} + (${c.v.map((v,i)=>f(v.b*A[i],4)).join(') + (')}) = <span class="hl">${f(y,c.d)} ${c.yb}</span></span>`}],
+    olcer:'Çoklu regresyon denklemini bütün değişkenlerle doğru kullanabilme.'};
+};
+
+/* --- tam çoklu doğrusallık --- */
+G.coklud=function(){
+  const tam=[
+    {m:'Tasarruf = β₀ + β₁ · Gelir + β₂ · Tüketim + u',ek:'Tasarruf ≡ Gelir − Tüketim',n:'Burada sorun bağımlı değişkenin açıklayıcılarla özdeş olmasıdır; açıklayıcılar arasında değil. Gelir ve tüketim tam doğrusal bağlı değil.',tamMi:false},
+    {m:'Enflasyon = β₀ + β₁ · Tasarruf + β₂ · Tüketim + β₃ · Toplam gelir + u',ek:'Toplam gelir ≡ Tüketim + Tasarruf',n:'Toplam gelir, diğer iki açıklayıcının tam doğrusal toplamıdır.',tamMi:true},
+    {m:'Maaş = β₀ + β₁ · Yaş + β₂ · Doğum yılı + β₃ · Eğitim + u',ek:'Veriler tek bir yılda (2024) toplanmıştır.',n:'Yaş = 2024 − Doğum yılı: tam doğrusal bağ var.',tamMi:true},
+    {m:'Harcama = β₀ + β₁ · Ücret geliri + β₂ · Kira geliri + β₃ · Toplam gelir + u',ek:'Toplam gelir ≡ Ücret geliri + Kira geliri',n:'Toplam gelir diğer iki açıklayıcının toplamıdır.',tamMi:true},
+    {m:'Elektrik tüketimi = β₀ + β₁ · Sıcaklık (santigrat) + β₂ · Sıcaklık (fahrenhayt) + u',ek:'Fahrenhayt = 32 + 1,8 · Santigrat',n:'Aynı büyüklük iki birimle ölçülmüş: tam doğrusal bağ var.',tamMi:true},
+    {m:'Tasarruf oranı = β₀ + β₁ · Gıda payı + β₂ · Konut payı + β₃ · Diğer harcamalar payı + u',ek:'Üç pay her hane için toplam yüzde 100’dür.',n:'Payların toplamı sabit (100): sabit terimle birlikte tam doğrusal bağ oluşur.',tamMi:true}
+  ];
+  const tamOlmayan=[
+    {t:'Ücret = β₀ + β₁ · Deneyim + β₂ · Deneyim² + u',n:'Karesi alınmış değişken doğrusal bir dönüşüm değildir; tam çoklu doğrusallık yok.',y:'Kare terimi tam çoklu doğrusallık sanma'},
+    {t:'Tüketim = β₀ + β₁ · Gelir + β₂ · ln(Gelir) + u',n:'Logaritma doğrusal olmayan bir dönüşümdür; tam doğrusal bağ yok.',y:'Doğrusal olmayan dönüşümü tam bağ sanma'},
+    {t:'Ücret = β₀ + β₁ · Eğitim + β₂ · Deneyim + u (eğitim ile deneyim arasındaki korelasyon 0,92)',n:'Korelasyon çok yüksek ama tam değil; varsayım ihlal edilmez, yalnız varyans büyür.',y:'Yüksek korelasyonu tam bağ sanma'},
+    {t:'Not ortalaması = β₀ + β₁ · Çalışma süresi + β₂ · Uyku süresi + u',n:'İki değişken arasında tanım gereği bir bağ yok.',y:'Kavramsal yakınlığı tam bağ sanma'},
+    {t:'Fiyat = β₀ + β₁ · Metrekare + β₂ · Oda sayısı + u',n:'Oda sayısı metrekareyle ilişkili olabilir ama tam doğrusal bir fonksiyonu değildir.',y:'Yüksek korelasyonu tam bağ sanma'}
+  ];
+  if(Math.random()<0.5){
+    const c=pick(tam.filter(x=>x.tamMi));
+    return {konu:'coklud',kok:`<p>Aşağıdaki model sıradan en küçük kareler yöntemiyle tahmin edilmek isteniyor:</p><p class="eq" style="font-size:16px">${c.m}</p><p>${c.ek}</p><p>Bu modelde hangi Gauss – Markov varsayımı ihlal edilir?</p>`,
+      secenek:opts({t:'Tam çoklu doğrusallığın olmaması',n:'Doğru. '+c.n},[{t:'Sabit varyans',n:'Sabit varyans hata teriminin yayılımıyla ilgilidir.',y:'Varsayımları karıştırma'},{t:'Koşullu sıfır ortalama',n:'Bu varsayım hata terimi ile açıklayıcılar arasındaki ilişkiyle ilgilidir.',y:'Varsayımları karıştırma'},{t:'Parametrelerde doğrusallık',n:'Model parametrelerde doğrusaldır.',y:'Varsayımları karıştırma'},{t:'Rassal örnekleme',n:'Sorun örneklemde değil, değişkenlerin tanımında.',y:'Varsayımları karıştırma'}]),
+      adim:[{b:'1. Bağı bulun',h:c.ek},{b:'2. Neden sorun?',h:c.n+' Bu durumda bir değişkenin etkisi diğerlerinden ayrılamaz; sıradan en küçük kareler katsayıları tek biçimde hesaplanamaz.'},{b:'3. Çözüm',h:'Tam bağlı değişkenlerden biri modelden çıkarılır.'}],
+      olcer:'Tam çoklu doğrusallığı özdeşlikten çıkarabilme ve neden tahmini imkânsız kıldığını açıklayabilme.'};
+  }
+  const c=pick(tam.filter(x=>x.tamMi));
+  return {konu:'coklud',kok:'<p>Aşağıdaki modellerden hangisinde <b>tam çoklu doğrusallık</b> vardır?</p>',
+    secenek:opts({t:c.m+' ('+c.ek+')',n:'Doğru. '+c.n},sample(tamOlmayan,4)),
+    adim:[{b:'Tam bağ ne demek?',h:'Bir açıklayıcı değişken, diğerlerinin (ve sabitin) tam doğrusal birleşimi olarak yazılabiliyorsa tam çoklu doğrusallık vardır.'},{b:'Tuzaklar',h:'Kare ve logaritma doğrusal dönüşüm değildir. Çok yüksek ama 1 olmayan korelasyon da tam bağ değildir.'},{b:'Sonuç',h:c.m+'<br>'+c.n}],
+    olcer:'Yüksek korelasyon, doğrusal olmayan dönüşüm ve tam doğrusal bağı ayırt edebilme.'};
+};
+
+/* --- ihmal edilen değişken sapması --- */
+G.ihmal=function(){
+  const C=[
+    {y:'Maaş',x1:'Eğitim',x2:'Deneyim'},{y:'Not ortalaması',x1:'Ders çalışma saati',x2:'Yetenek'},{y:'Konut fiyatı',x1:'Metrekare',x2:'Semtin gelir düzeyi'},
+    {y:'Satış',x1:'Reklam harcaması',x2:'Rakip firma fiyatı'},{y:'Uyku süresi',x1:'Çalışma süresi',x2:'Stres düzeyi'}
+  ];
+  const c=pick(C);const b2=pick([1,-1]);const kor=pick([1,-1,1,-1,0]);
+  const sap=b2*kor;
+  const korT=kor>0?'pozitif':kor<0?'negatif':'sıfır (ilişkisiz)';
+  const sapT=sap>0?'Pozitif yönlü sapma: β̂₁ gerçek değerinden ortalamada büyük tahmin edilir.':sap<0?'Negatif yönlü sapma: β̂₁ gerçek değerinden ortalamada küçük tahmin edilir.':'Sapma oluşmaz: ihmal edilen değişken modeldeki değişkenle ilişkisiz.';
+  const all=['Pozitif yönlü sapma: β̂₁ gerçek değerinden ortalamada büyük tahmin edilir.','Negatif yönlü sapma: β̂₁ gerçek değerinden ortalamada küçük tahmin edilir.','Sapma oluşmaz: ihmal edilen değişken modeldeki değişkenle ilişkisiz.','Sapma oluşmaz; çünkü ihmal edilen değişkenin etkisi hata terimine geçer.','Sapmanın yönü belirlenemez; yalnız varyans etkilenir.'];
+  const why={0:'İki işaretin çarpımı pozitif olduğunda sapma pozitiftir.',1:'İki işaretin çarpımı negatif olduğunda sapma negatiftir.',2:'Korelasyon sıfır ise sapma terimi sıfırdır.',3:'Etki hata terimine geçer, ama hata terimi artık açıklayıcı değişkenle ilişkili olur; sorun tam da budur.',4:'Sapmanın yönü iki işaretten belirlenir.'};
+  return {konu:'ihmal',kok:`<p>Gerçek model: <span class="f">${c.y} = β₀ + β₁ · ${c.x1} + β₂ · ${c.x2} + u</span></p><p>Araştırmacı ${low(c.x2)} değişkenini gözlemleyemediği için yalnız <span class="f">${c.y} = β₀ + β₁ · ${c.x1} + v</span> modelini tahmin ediyor.</p><p>Varsayalım ki ${low(c.x2)} değişkeninin ${low(c.y)} üzerindeki etkisi <b>${b2>0?'pozitif (β₂ &gt; 0)':'negatif (β₂ &lt; 0)'}</b> ve ${low(c.x1)} ile ${low(c.x2)} arasındaki korelasyon <b>${korT}</b>dir.</p><p>Tahmin edilen β̂₁ için hangisi doğrudur?</p>`.replace('sıfır (ilişkisiz)</b>dir','sıfırdır (ilişkisizdir)</b>').replace('pozitif</b>dir','pozitiftir</b>').replace('negatif</b>dir','negatiftir</b>'),
+    secenek:opts({t:sapT,n:why[all.indexOf(sapT)]},all.filter(t=>t!==sapT).map(t=>({t,n:why[all.indexOf(t)],y:'İhmal edilen değişken sapmasının yönünü kuramama'}))),
+    adim:[{b:'1. Sapma formülü',h:'<span class="f">E(β̃₁) = β₁ + β₂ · δ̃₁</span>; burada δ̃₁, ihmal edilen değişkenin modeldeki değişkene göre eğimidir ve işareti korelasyonla aynıdır.'},
+      {b:'2. İşaret tablosu',h:`<div class="tblwrap"><table class="t"><tr><th></th><th>Korelasyon &gt; 0</th><th>Korelasyon &lt; 0</th></tr><tr><td class="l">β₂ &gt; 0</td><td${b2>0&&kor>0?' class="hl"':''}>Pozitif sapma</td><td${b2>0&&kor<0?' class="hl"':''}>Negatif sapma</td></tr><tr><td class="l">β₂ &lt; 0</td><td${b2<0&&kor>0?' class="hl"':''}>Negatif sapma</td><td${b2<0&&kor<0?' class="hl"':''}>Pozitif sapma</td></tr></table></div>Korelasyon sıfırsa sapma yoktur.`},
+      {b:'3. Sezgi',h:kor===0?`${up(c.x2)} ile ${low(c.x1)} birlikte hareket etmediği için ${low(c.x1)} katsayısı ${low(c.x2)} etkisini üstlenmez.`:`${up(c.x1)} arttığında ${low(c.x2)} de ${kor>0?'artma':'azalma'} eğiliminde. Model ${low(c.x2)} etkisini (${b2>0?'artırıcı':'azaltıcı'}) ${low(c.x1)} katsayısına yükler: <span class="hl">${sapT}</span>`}],
+    olcer:'Sapmanın yönünü ezber tablodan değil, iki işaretin birlikte nasıl çalıştığından çıkarabilme.'};
+};
+
+/* --- değişen varyans (kalıntı grafiği) --- */
+G.dv=function(){
+  const tip=pick(['huni','huni','ters','sabit','egri']);
+  const pts=[];const n=40;
+  for(let i=0;i<n;i++){
+    const x=1+Math.random()*9;let e;const z=(Math.random()+Math.random()+Math.random()-1.5)*1.6;
+    if(tip==='huni')e=z*(0.15+0.32*x);
+    else if(tip==='ters')e=z*(0.15+0.32*(10-x));
+    else if(tip==='sabit')e=z*1.4;
+    else e=0.32*(x-5.5)**2-2.2+z*0.5;
+    pts.push([x,Math.max(-5.8,Math.min(5.8,e))]);
+  }
+  const ctx=pick([['Hane geliri','Gıda harcaması kalıntıları'],['Firma büyüklüğü','Kâr kalıntıları'],['Yaş','Ücret kalıntıları']]);
+  const P=plot({id:'d'+rint(1,1e6),xmin:0,xmax:10,ymin:-6,ymax:6,gx:2,gy:2,noYnum:false,pts,line:{b0:0,b1:0},xlab:ctx[0],ylab:'Kalıntı (û)',r:4});
+  const dog={huni:'Değişen varyans: kalıntıların yayılımı açıklayıcı değişken arttıkça genişliyor (huni görünümü).',ters:'Değişen varyans: kalıntıların yayılımı açıklayıcı değişken arttıkça daralıyor.',sabit:'Belirgin bir sorun yok: kalıntılar sıfır çevresinde her yerde benzer genişlikte dağılıyor (sabit varyans).',egri:'İlişki doğrusal değil: kalıntılar sistematik bir eğri çiziyor; model kalıbı yanlış kurulmuş olabilir.'}[tip];
+  const hepsi=['Değişen varyans: kalıntıların yayılımı açıklayıcı değişken arttıkça genişliyor (huni görünümü).','Değişen varyans: kalıntıların yayılımı açıklayıcı değişken arttıkça daralıyor.','Belirgin bir sorun yok: kalıntılar sıfır çevresinde her yerde benzer genişlikte dağılıyor (sabit varyans).','İlişki doğrusal değil: kalıntılar sistematik bir eğri çiziyor; model kalıbı yanlış kurulmuş olabilir.','Tam çoklu doğrusallık: kalıntılar aynı doğru üzerinde toplanıyor.'];
+  const neden={0:'Huni: yayılım genişliyor.',1:'Yayılım daralıyor.',2:'Yayılım her yerde benzer ve kalıp yok.',3:'Kalıntılarda eğri biçiminde bir kalıp var.',4:'Tam çoklu doğrusallık açıklayıcı değişkenler arasındaki bir sorundur; kalıntı grafiğinden okunmaz.'};
+  return {konu:'dv',kok:`<p>Bir basit regresyonun kalıntıları açıklayıcı değişkene karşı çizilmiştir:</p><div class="fig">${P.svg}</div><p>Grafik en çok hangi durumu düşündürür?</p>`,
+    secenek:opts({t:dog,n:neden[hepsi.indexOf(dog)]},hepsi.filter(t=>t!==dog).map(t=>({t,n:neden[hepsi.indexOf(t)],y:'Kalıntı grafiğini yanlış okuma'}))),
+    adim:[{b:'1. Ortalamaya bakın',h:'Kalıntılar sıfır çizgisinin çevresinde dengeli mi, yoksa bir eğri mi çiziyor?'},{b:'2. Genişliğe bakın',h:'Sol, orta ve sağ bölgede noktaların dikey yayılımı aynı mı?'},{b:'3. Sonuç',h:`<span class="hl">${dog}</span>`+(tip==='huni'||tip==='ters'?'<br>Değişen varyans sıradan en küçük kareler katsayılarını sapmalı yapmaz; standart hataları ve dolayısıyla testleri güvenilmez kılar.':'')}],
+    olcer:'Kalıntı grafiğinde ortalama ile yayılımı ayrı ayrı okuyarak varsayım ihlalini teşhis edebilme.'};
+};
+
+/* ============ modlar ============ */
+const MCQ_ONLY=new Set();
+const MODS={
+  vize:{ad:'Vize hazırlık',konular:['veri','kavram','ols','r2','kovkor','hesap','yorum','tahmin','grafik','kareler','log']},
+  final:{ad:'Final hazırlık (test)',konular:['log','coklu','coklud','ihmal','dv','gm','ilgisiz','r2','kareler','yorum','tahmin','grafik','ols','veri','hesap'],mcq:true},
+  but:{ad:'Bütünleme (karışık)',konular:Object.keys(KONU)},
+  deneme:{ad:'Deneme sınavı',konular:['log','coklu','coklud','ihmal','dv','gm','ilgisiz','r2','kareler','yorum','tahmin','grafik','ols','veri','kavram','hesap'],mcq:true},
+  lab:{ad:'Laboratuvar'},
+  karne:{ad:'Karnem'}
+};
+const GEN={veri:G.veri,kavram:G.kavram,ols:G.ols,r2:()=>Math.random()<0.35?G.r2sezgi():G.r2(),kovkor:G.kovkor,hesap:G.hesap,yorum:G.yorum,tahmin:G.tahmin,grafik:()=>Math.random()<0.5?G.grafik():G.modelsec(),kareler:G.kareler,log:G.log,coklu:G.coklu,coklud:G.coklud,ihmal:G.ihmal,dv:G.dv,gm:G.gm,ilgisiz:G.ilgisiz};
+
+// sayısal soruyu çoktan seçmeliye çevir
+function toMcq(q){
+  if(!q.sayi||q.secenek)return q;
+  const p=q.sayi.length>1?pick(q.sayi.slice(0,q.sayi.length)):q.sayi[0];
+  const idx=q.sayi.indexOf(p);
+  q.secenek=numOpts(p.c,p.d,p.diag);
+  q.kok+=(q.sayi.length>1?`<p><b>${p.e}</b> kaçtır?</p>`:'');
+  delete q.sayi;
+  return q;
+}
+function uret(konu,mcq){
+  let q;for(let t=0;t<5;t++){try{q=GEN[konu]();if(q)break;}catch(e){console.error(e);}}
+  if(!q)return null;
+  if(mcq)q=toMcq(q);
+  q.konu=q.konu||konu;q.anaKonu=konu;
+  return q;
+}
+
+/* ============ karne ============ */
+const KK='eko1-karne-v1';
+function kaydet(konu,dogru,yanilgi){
+  const k=store.get(KK,{k:{},y:{}});
+  k.k[konu]=k.k[konu]||{d:0,t:0};k.k[konu].t++;if(dogru)k.k[konu].d++;
+  if(yanilgi){k.y[yanilgi]=(k.y[yanilgi]||0)+1;}
+  store.set(KK,k);
+}
+
+/* ============ arayüz ============ */
+let durum={mod:'vize',konu:'karisik'};
+let simdiki=null,adimI=0,oynat=null;
+
+function navCiz(){
+  $('#modes').innerHTML=Object.entries(MODS).map(([k,m])=>`<button data-m="${k}" class="${durum.mod===k?'on':''}">${m.ad}</button>`).join('');
+  $('#modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{durum.mod=b.dataset.m;durum.konu='karisik';store.set('eko1-mod',durum.mod);baslat();});
+}
+function barCiz(){
+  const m=MODS[durum.mod];
+  if(!m.konular||durum.mod==='deneme'){$('#bar').innerHTML=durum.mod==='deneme'?'<span>On soruluk, süreli, yalnız çoktan seçmeli deneme. Cevaplar sınav sonunda açıklanır.</span>':'';return;}
+  $('#bar').innerHTML=`<label for="konuSec">Konu:</label><select id="konuSec"><option value="karisik">Karışık</option>${m.konular.map(k=>`<option value="${k}" ${durum.konu===k?'selected':''}>${KONU[k]}</option>`).join('')}</select>${m.mcq?'<span class="chip">Yalnız çoktan seçmeli</span>':''}`;
+  $('#konuSec').onchange=e=>{durum.konu=e.target.value;yeniSoru();};
+}
+function baslat(){
+  navCiz();barCiz();durdur();
+  if(durum.mod==='lab')return labCiz();
+  if(durum.mod==='karne')return karneCiz();
+  if(durum.mod==='deneme')return denemeGiris();
+  yeniSoru();
+}
+function yeniSoru(ayni){
+  const m=MODS[durum.mod];
+  const konu=ayni?(simdiki&&simdiki.anaKonu):(durum.konu==='karisik'?pick(m.konular):durum.konu);
+  const q=uret(konu,m.mcq);
+  if(!q){$('#main').innerHTML='<div class="card">Soru üretilemedi, yeniden deneyin.</div>';return;}
+  simdiki=q;soruCiz(q,{});
+}
+
+function soruCiz(q,o){
+  durdur();adimI=0;
+  const deneme=!!o.deneme;
+  let h=`<div class="card"><div class="qhead"><span class="chip k">${KONU[q.konu]||KONU[q.anaKonu]}</span>${o.ust||''}</div><div class="stem">${q.kok}</div><div id="etk"></div>${q.kok2?`<div class="stem">${q.kok2}</div>`:''}`;
+  if(q.secenek)h+=`<div class="opts" role="radiogroup">${q.secenek.map((s,i)=>`<button class="opt" data-i="${i}" role="radio" aria-checked="false"><span class="l">${L[i]})</span><span>${s.t}<span class="why"></span></span></button>`).join('')}</div>`;
+  if(q.sayi)h+=`<div class="nums">${q.sayi.map((p,i)=>`<div class="nrow"><label for="n${i}">${String.fromCharCode(97+i)}) ${p.e}</label><div class="in"><input type="text" id="n${i}" inputmode="decimal" autocomplete="off"></div><div class="fb" id="fb${i}" hidden></div></div>`).join('')}</div>`;
+  h+=`<div class="tools">${deneme?'':'<button class="primary" id="kontrol">Kontrol et</button><button id="cozum">Adım adım çözüm</button>'}${o.butonlar||'<button id="benzer">Benzer yeni soru</button><button id="sonraki">Başka konudan soru</button>'}</div>`;
+  h+=`<div class="olcer" id="olcer" hidden><b>Bu soru neyi yokluyor?</b> ${q.olcer||''}</div></div>`;
+  h+=`<div class="card" id="cozumKart" hidden><div class="steps-head"><strong>Adım adım çözüm</strong><div class="dots" id="dots"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="geri">‹ Geri</button><button id="ileri" class="primary">İleri ›</button><button id="oyn">▶ Oynat</button><button id="hepsi">Tümünü aç</button></div></div><div id="adimlar"></div></div>`;
+  $('#main').innerHTML=h;
+  if(q.etkilesim)q.etkilesim($('#etk'));
+  let secili=null,cevaplandi=false;
+  const optEls=[...document.querySelectorAll('.opt')];
+  optEls.forEach(b=>b.onclick=()=>{if(cevaplandi&&!deneme)return;secili=+b.dataset.i;optEls.forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-checked',x===b);});if(o.onSec)o.onSec(secili);});
+  if(o.onceki!=null&&optEls[o.onceki]){optEls[o.onceki].click();}
+  const kontrol=()=>{
+    if(q.secenek){
+      if(secili==null)return;
+      cevaplandi=true;const s=q.secenek[secili];
+      optEls.forEach((b,i)=>{const it=q.secenek[i];if(it.d)b.classList.add('right');if(i===secili&&!it.d)b.classList.add('wrong');
+        if(i===secili||it.d)b.querySelector('.why').textContent=(it.d?'✓ ':'✗ ')+it.n;});
+      if(!o.inceleme)kaydet(q.konu,!!s.d,s.d?null:s.y);
+    }
+    if(q.sayi){
+      let hepsi=true,herhangi=false;const yan=[];
+      q.sayi.forEach((p,i)=>{const v=parseNum($('#n'+i).value);const fb=$('#fb'+i);
+        if(isNaN(v)){fb.hidden=true;hepsi=false;return;}herhangi=true;
+        const ok=Math.abs(v-p.c)<=p.tol;let msg=ok?'Doğru.':'';
+        if(!ok){const g=(p.diag||[]).find(g=>isFinite(g.v)&&Math.abs(v-g.v)<=Math.max(p.tol,Math.abs(g.v)*0.003));msg=g?g.m:'Doğru değil. İpucu için adım adım çözüme bakabilirsiniz.';if(g&&g.y)yan.push(g.y);hepsi=false;}
+        fb.hidden=false;fb.className='fb '+(ok?'ok':'bad');fb.textContent=(ok?'✓ ':'✗ ')+msg;});
+      if(herhangi&&!o.inceleme)kaydet(q.konu,hepsi,yan[0]);
+    }
+    $('#olcer').hidden=false;
+  };
+  if(o.inceleme)kontrol();
+  const k=$('#kontrol');if(k)k.onclick=kontrol;
+  document.querySelectorAll('.nums input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')kontrol();}));
+  const cz=$('#cozum');if(cz)cz.onclick=()=>{cozumAc(q);$('#cozumKart').scrollIntoView({behavior:'smooth',block:'start'});};
+  const bz=$('#benzer');if(bz)bz.onclick=()=>{yeniSoru(true);window.scrollTo({top:0,behavior:'smooth'});};
+  const sn=$('#sonraki');if(sn)sn.onclick=()=>{durum.konu=durum.konu==='karisik'?'karisik':durum.konu;const kk=durum.konu;durum.konu='karisik';yeniSoru();durum.konu=kk==='karisik'?'karisik':kk;window.scrollTo({top:0,behavior:'smooth'});};
+  if(o.sonra)o.sonra(kontrol);
+  if(o.inceleme)cozumAc(q);
+}
+function cozumAc(q){
+  const kart=$('#cozumKart');kart.hidden=false;
+  $('#adimlar').innerHTML=q.adim.map(a=>`<div class="step"><h3>${a.b}</h3>${a.h}</div>`).join('');
+  $('#dots').innerHTML=q.adim.map(()=>'<span class="dot"></span>').join('');
+  adimI=0;adimGoster();
+  $('#ileri').onclick=()=>{adimI=Math.min(adimI+1,q.adim.length-1);adimGoster();};
+  $('#geri').onclick=()=>{durdur();adimI=Math.max(0,adimI-1);adimGoster();};
+  $('#hepsi').onclick=()=>{durdur();adimI=q.adim.length-1;adimGoster();};
+  $('#oyn').onclick=()=>{if(oynat){durdur();return;}if(adimI>=q.adim.length-1){adimI=0;adimGoster();}$('#oyn').textContent='❚❚ Durdur';oynat=setInterval(()=>{adimI++;adimGoster();if(adimI>=q.adim.length-1)durdur();},2800);};
+}
+function adimGoster(){
+  const st=[...document.querySelectorAll('.step')],d=[...document.querySelectorAll('.dot')];
+  st.forEach((e,i)=>e.classList.toggle('shown',i<=adimI));d.forEach((e,i)=>e.classList.toggle('on',i<=adimI));
+  const g=$('#geri'),il=$('#ileri');if(g)g.disabled=adimI===0;if(il)il.disabled=adimI>=st.length-1;
+}
+function durdur(){if(oynat){clearInterval(oynat);oynat=null;}const b=$('#oyn');if(b)b.textContent='▶ Oynat';}
+
+/* ============ deneme sınavı ============ */
+let den=null;
+function denemeGiris(){
+  $('#main').innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:18px">Deneme sınavı</h2><p>Final sınavı biçiminde, karışık konulardan <b>10 çoktan seçmeli soru</b>. Süre <b>30 dakika</b>. Sorular arasında gidip gelebilirsiniz; doğru cevaplar ve çözümler sınav bittiğinde açılır.</p><button class="primary" id="basla">Sınavı başlat</button></div>`;
+  $('#basla').onclick=()=>{
+    const ks=shuffle(MODS.deneme.konular).slice(0,10);
+    den={q:ks.map(k=>uret(k,true)).filter(Boolean),c:{},i:0,bitti:false,son:Date.now()+30*60000};
+    den.t=setInterval(()=>{const kal=den.son-Date.now();const el=$('#sure');if(el)el.textContent=sureYaz(kal);if(kal<=0)denemeBitir();},1000);
+    denemeSoru();
+  };
+}
+const sureYaz=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;return `${m}:${String(s).padStart(2,'0')}`;};
+function denemeSoru(){
+  const q=den.q[den.i];
+  const nav=`<span class="chip">Soru ${den.i+1} / ${den.q.length}</span> <span class="chip">Kalan süre <span class="timer" id="sure">${sureYaz(den.son-Date.now())}</span></span>`;
+  soruCiz(q,{deneme:true,ust:nav,onceki:den.c[den.i],onSec:i=>{den.c[den.i]=i;},
+    butonlar:`<button id="dg" ${den.i===0?'disabled':''}>‹ Önceki</button>${den.i<den.q.length-1?'<button class="primary" id="di">Sonraki ›</button>':''}<button id="db">Sınavı bitir</button>`,
+    sonra:()=>{const g=$('#dg'),i=$('#di'),b=$('#db');if(g)g.onclick=()=>{den.i--;denemeSoru();};if(i)i.onclick=()=>{den.i++;denemeSoru();};b.onclick=()=>{const bos=den.q.length-Object.keys(den.c).length;if(bos>0&&!confirm(bos+' soru boş. Yine de bitirilsin mi?'))return;denemeBitir();};}});
+}
+function denemeBitir(){
+  if(!den||den.bitti)return;den.bitti=true;clearInterval(den.t);
+  let d=0;den.q.forEach((q,i)=>{const c=den.c[i];const ok=c!=null&&q.secenek[c].d;if(ok)d++;kaydet(q.konu,ok,c!=null&&!ok?q.secenek[c].y:null);});
+  denemeSonuc(d);
+}
+function denemeSonuc(d){
+  durdur();
+  $('#main').innerHTML=`<div class="card"><div class="big">${d} / ${den.q.length}</div><p class="muted">Puan: ${f(d*100/den.q.length,0)} / 100. Bir soruya tıklayarak çözümünü görün.</p><div class="res-list">${den.q.map((q,i)=>{const c=den.c[i];const ok=c!=null&&q.secenek[c].d;return `<button class="res-item ${ok?'ok':'no'}" data-i="${i}"><span>${i+1}. ${KONU[q.konu]}</span><span class="muted">${c==null?'Boş':ok?'Doğru':'Yanlış'}</span></button>`;}).join('')}</div><div class="tools"><button class="primary" id="yeniden">Yeni deneme</button></div></div>`;
+  document.querySelectorAll('.res-item').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;soruCiz(den.q[i],{inceleme:true,onceki:den.c[i],ust:`<span class="chip">Soru ${i+1}</span>`,butonlar:'<button id="geriDon" class="primary">‹ Sonuçlara dön</button>',sonra:()=>{$('#geriDon').onclick=()=>denemeSonuc(d);}});window.scrollTo({top:0});});
+  $('#yeniden').onclick=denemeGiris;
+}
+
+/* ============ karne ============ */
+function karneCiz(){
+  const k=store.get(KK,{k:{},y:{}});
+  const sat=Object.keys(KONU).filter(x=>k.k[x]).map(x=>({ad:KONU[x],d:k.k[x].d,t:k.k[x].t,o:k.k[x].d/k.k[x].t})).sort((a,b)=>a.o-b.o);
+  const yan=Object.entries(k.y).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $('#main').innerHTML=`<div class="card karne"><h2 style="margin:0 0 8px;font-size:18px">Konu karnem</h2>${sat.length?`<div class="tblwrap"><table class="t" style="width:100%"><tr><th>Konu</th><th>Doğru / Deneme</th><th>Başarı</th></tr>${sat.map(s=>`<tr><td class="l">${s.ad}</td><td>${s.d} / ${s.t}</td><td>%${f(s.o*100,0)}</td></tr>`).join('')}</table></div><p class="muted" style="font-size:14px">En zayıf konular üstte. Onlardan başlamak en verimlisi.</p>`:'<p class="muted">Henüz soru çözmediniz.</p>'}</div>
+  <div class="card"><h2 style="margin:0 0 8px;font-size:18px">En sık yaptığım hata türleri</h2>${yan.length?`<ul>${yan.map(([a,n])=>`<li>${a} <span class="muted">(${n} kez)</span></li>`).join('')}</ul><p class="muted" style="font-size:14px">Yanlış şıkların ya da yanlış sayıların çoğu belirli bir düşünme hatasından gelir. Burada hangi hatayı tekrarladığınızı görürsünüz.</p>`:'<p class="muted">Henüz kayıt yok.</p>'}<div class="tools"><button id="sifirla">Karneyi sıfırla</button></div></div>`;
+  $('#sifirla').onclick=()=>{if(confirm('Bütün kayıtlar silinsin mi?')){store.set(KK,{k:{},y:{}});karneCiz();}};
+}
+
+/* ============ laboratuvarlar ============ */
+function labCiz(){
+  $('#main').innerHTML=`<div class="toggles" id="labsec" style="margin-bottom:12px"><button data-l="r2" class="on">R² laboratuvarı</button><button data-l="ekk">En küçük kareler laboratuvarı</button></div><div id="lab"></div>`;
+  document.querySelectorAll('#labsec button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#labsec button').forEach(x=>x.classList.toggle('on',x===b));b.dataset.l==='r2'?labR2():labEkk();});
+  labR2();
+}
+function meter(ad,v,max,renk){return `<div class="meter"><span>${ad}</span><div class="track"><div class="fill" style="width:${Math.min(100,v/max*100)}%;background:${renk}"></div></div><span style="text-align:right">${f(v,1)}</span></div>`;}
+function surukle(fig,getP,setP,draw){
+  let aktif=-1;
+  const toData=ev=>{const svg=fig.querySelector('svg');const r=svg.getBoundingClientRect();const P=draw.last;const sx=P.W/r.width,sy=P.H/r.height;const px=(ev.clientX-r.left)*sx,py=(ev.clientY-r.top)*sy;return {px,py,P};};
+  fig.addEventListener('pointerdown',ev=>{const {px,py,P}=toData(ev);const pts=getP();let best=-1,bd=24;pts.forEach(([x,y],i)=>{const d=Math.hypot(P.X(x)-px,P.Y(y)-py);if(d<bd){bd=d;best=i;}});if(best>=0){aktif=best;fig.setPointerCapture(ev.pointerId);ev.preventDefault();}});
+  fig.addEventListener('pointermove',ev=>{if(aktif<0)return;const {py,P}=toData(ev);const o=draw.o;const y=o.ymin+(P.H-P.pb-py)/(P.H-P.pt-P.pb)*(o.ymax-o.ymin);setP(aktif,Math.max(o.ymin,Math.min(o.ymax,y)));});
+  const bit=()=>{aktif=-1;};fig.addEventListener('pointerup',bit);fig.addEventListener('pointercancel',bit);
+}
+function labR2(){
+  const xs=[1,2,3,4,5,6,7,8,9];const b0=2,b1=1;const e0=xs.map(()=>(Math.random()-0.5)*7);
+  const m0=mean(e0);const d=xs.map(x=>x-5);let e=e0.map(v=>v-m0);const proj=sum(e.map((v,i)=>v*d[i]))/sum(d.map(v=>v*v));e=e.map((v,i)=>v-proj*d[i]);
+  let k=1;let pts=xs.map((x,i)=>[x,b0+b1*x+e[i]*k]);let elle=false;
+  const gorev=[{t:'Kaydırıcıyla R²’yi 0,95’in üzerine çıkarın.',ok:o=>o.r2>0.95},{t:'R²’yi 0,30’un altına indirin.',ok:o=>o.r2<0.3},{t:'Kaydırıcıyı en sola getirin: KKT sıfır olunca R² kaç olur?',ok:o=>o.kkt<1e-6},{t:'Bir noktayı sürükleyip doğrudan uzaklaştırın: hangi çubuk büyüyor?',ok:(o,el)=>el}];
+  const yapildi=gorev.map(()=>false);
+  $('#lab').innerHTML=`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">R² laboratuvarı</h2><p class="muted" style="margin:0 0 8px">Noktaları regresyon doğrusuna yaklaştırın ya da uzaklaştırın. Noktaları parmağınızla ya da farenizle yukarı aşağı da sürükleyebilirsiniz.</p><div class="fig" id="lfig"></div><div class="legend"><span><span class="sw" style="background:var(--accent)"></span>Sıradan en küçük kareler doğrusu</span><span><span class="sw" style="background:var(--c3)"></span>Ortalama (Ȳ)</span><span><span class="sw" style="background:var(--bad)"></span>Kalıntılar</span></div>
+  <label for="kay" style="display:block;margin-top:12px;font-weight:600">Noktaların doğruya uzaklığı</label><input type="range" id="kay" min="0" max="2" step="0.01" value="1"><div class="lab-grid" style="margin-top:10px"><div id="olc"></div><div><span class="muted">R² = AKT / TKT</span><div class="big" id="r2v"></div></div></div>
+  <h3 style="font-size:15px;margin:14px 0 0">Görevler</h3><ul class="tasks" id="gor"></ul><div class="tools"><button id="yen">Yeni veri</button></div></div>
+  <div class="card"><b>Ne görmeliyiz?</b><p style="margin:6px 0 0">Noktalar doğruya yaklaştıkça kırmızı kalıntılar kısalır, KKT küçülür. TKT = AKT + KKT olduğundan AKT’nin TKT içindeki payı, yani R², büyür. Bütün noktalar doğrunun üzerine oturduğunda KKT = 0 ve R² = 1 olur. Noktalar ne kadar dağınıksa R² o kadar küçüktür.</p></div>`;
+  const draw=()=>{const o=ols(pts);draw.o={ymin:-6,ymax:20};const P=plot({id:'lr',xmin:0,xmax:10,ymin:-6,ymax:20,gx:1,gy:2,pts,line:{b0:o.b0,b1:o.b1},mean:o.my,segs:{res:true},drag:true});draw.last=P;$('#lfig').innerHTML=P.svg;
+    const mx=Math.max(o.tkt,1);$('#olc').innerHTML=meter('TKT',o.tkt,mx,'var(--c3)')+meter('AKT',o.akt,mx,'var(--ok)')+meter('KKT',o.kkt,mx,'var(--bad)');$('#r2v').textContent=fd(o.r2,3);
+    gorev.forEach((g,i)=>{if(!yapildi[i]&&g.ok(o,elle))yapildi[i]=true;});$('#gor').innerHTML=gorev.map((g,i)=>`<li class="${yapildi[i]?'done':''}">${g.t}</li>`).join('');};
+  $('#kay').oninput=ev=>{k=+ev.target.value;elle=false;pts=xs.map((x,i)=>[x,b0+b1*x+e[i]*k]);draw();};
+  surukle($('#lfig'),()=>pts,(i,y)=>{pts[i]=[pts[i][0],y];elle=true;draw();},draw);
+  $('#yen').onclick=labR2;draw();
+}
+function labEkk(){
+  const xs=[1,2,3,4,5,6,7,8];const tb0=rint(1,4),tb1=pick([0.8,1,1.2,1.5]);const pts=xs.map(x=>[x,tb0+tb1*x+(Math.random()-0.5)*4]);
+  const o=ols(pts);let b0=o.my,b1=0;let goster=false;
+  $('#lab').innerHTML=`<div class="card"><h2 style="margin:0 0 4px;font-size:18px">En küçük kareler laboratuvarı</h2><p class="muted" style="margin:0 0 8px">Doğruyu kendiniz yerleştirin. Kırmızı kareler, kalıntıların karesidir. Kareleri toplamı en küçük olan doğruyu bulmaya çalışın.</p><div class="fig" id="efig"></div>
+  <label for="s0" style="display:block;margin-top:10px;font-weight:600">Sabit (β̂<sub>0</sub>): <span id="v0"></span></label><input type="range" id="s0" min="-4" max="10" step="0.05">
+  <label for="s1" style="display:block;margin-top:8px;font-weight:600">Eğim (β̂<sub>1</sub>): <span id="v1"></span></label><input type="range" id="s1" min="-1" max="3" step="0.01">
+  <div style="margin-top:10px"><span class="muted">Sizin doğrunuzun kalıntı kareleri toplamı</span><div class="big" id="kk"></div><div id="ipucu" class="muted"></div></div>
+  <div class="tools"><button id="goster" class="primary">Sıradan en küçük kareler doğrusunu göster</button><button id="yen2">Yeni veri</button></div></div>
+  <div class="card"><b>Ne öğrendik?</b><p style="margin:6px 0 0">Sıradan en küçük kareler, kırmızı karelerin toplam alanını en küçük yapan tek doğruyu bulur. Bu doğru her zaman ortalamalar noktasından (X̄, Ȳ) geçer ve kalıntılarının toplamı sıfırdır. Kalıntılar kare alınarak toplanır; böylece pozitif ve negatif kalıntılar birbirini götürmez ve büyük hatalar daha ağır cezalandırılır.</p></div>`;
+  const s0=$('#s0'),s1=$('#s1');s0.value=b0;s1.value=b1;
+  const draw=()=>{let kkt=0;pts.forEach(([x,y])=>{kkt+=(y-b0-b1*x)**2;});
+    $('#efig').innerHTML=plot({id:'le',xmin:0,xmax:9,ymin:-2,ymax:18,gx:1,gy:2,pts,line:{b0,b1},squares:true,ghost:goster?{b0:o.b0,b1:o.b1}:null}).svg;
+    $('#v0').textContent=f(b0,2);$('#v1').textContent=f(b1,2);$('#kk').textContent=f(kkt,2);
+    const fark=kkt-o.kkt;$('#ipucu').innerHTML=fark<0.05?'<span style="color:var(--ok)">✓ En küçük değere ulaştınız: bu sıradan en küçük kareler doğrusu.</span>':fark<2?'Çok yaklaştınız.':goster?`En küçük değer ${f(o.kkt,2)}. Yeşil kesikli doğru sıradan en küçük kareler doğrusudur: β̂₀ = ${f(o.b0,2)}, β̂₁ = ${f(o.b1,2)}.`:'Kaydırıcılarla kareleri küçültmeye çalışın.';};
+  s0.oninput=e=>{b0=+e.target.value;draw();};s1.oninput=e=>{b1=+e.target.value;draw();};
+  $('#goster').onclick=()=>{goster=!goster;$('#goster').textContent=goster?'Gizle':'Sıradan en küçük kareler doğrusunu göster';draw();};
+  $('#yen2').onclick=labEkk;draw();
+}
+
+/* ============ başlat ============ */
+const m0=store.get('eko1-mod','vize');if(MODS[m0])durum.mod=m0;
+window.__G=GEN;window.__uret=uret;
+baslat();
+})();
+</script>
+</body>
+</html>
