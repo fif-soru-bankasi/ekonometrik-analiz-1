@@ -113,6 +113,7 @@ window.E = window.E || {};
     if (o.mean != null) s += `<line x1="${pl}" y1="${Y(o.mean)}" x2="${W - pr}" y2="${Y(o.mean)}" class="ort"/>`;
     if (o.squares && L) o.pts.forEach(([x, y]) => { const a = Y(y), b = Y(L.b0 + L.b1 * x); const side = Math.abs(a - b); s += `<rect x="${X(x)}" y="${Math.min(a, b)}" width="${side}" height="${side}" class="kare"/>`; });
     if (o.curve) s += `<polyline class="egri" points="${o.curve.map(([x, y]) => X(x).toFixed(1) + ',' + Y(y).toFixed(1)).join(' ')}"/>`;
+    if (o.curve2) s += `<polyline class="egri2" points="${o.curve2.map(([x, y]) => X(x).toFixed(1) + ',' + Y(y).toFixed(1)).join(' ')}"/>`;
     if (o.ghost) s += `<line x1="${X(o.xmin)}" y1="${Y(o.ghost.b0 + o.ghost.b1 * o.xmin)}" x2="${X(o.xmax)}" y2="${Y(o.ghost.b0 + o.ghost.b1 * o.xmax)}" class="hayalet"/>`;
     if (L) s += `<line x1="${X(o.xmin)}" y1="${Y(L.b0 + L.b1 * o.xmin)}" x2="${X(o.xmax)}" y2="${Y(L.b0 + L.b1 * o.xmax)}" class="dogru${o.lineKind ? ' ' + o.lineKind : ''}"/>`;
     const sg2 = o.segs || {};
@@ -124,7 +125,7 @@ window.E = window.E || {};
       if (on && sg2.res && L) s += `<line x1="${xo}" y1="${Y(y)}" x2="${xo}" y2="${Y(yh)}" class="s-kal"/>`;
     });
     o.pts.forEach(([x, y], i) => {
-      s += `<circle cx="${X(x)}" cy="${Y(y)}" r="${o.r || 5.5}" class="nokta${o.sel === i ? ' secili' : ''}"/>`;
+      s += `<circle cx="${X(x)}" cy="${Y(y)}" r="${o.r || 5.5}" class="nokta${o.sel === i ? ' secili' : ''}${o.soluk ? ' soluk' : ''}"/>`;
       if (o.labels) s += `<text x="${X(x) + 8}" y="${Y(y) - 8}" class="etiket">${E.esc(o.labels[i])}</text>`;
     });
     if (o.marks) o.marks.forEach(m => { s += `<g class="isaret ${m.cls || ''}"><circle cx="${X(m.x)}" cy="${Y(m.y)}" r="${m.r || 6}"/>${m.t ? `<text x="${X(m.x) + 9}" y="${Y(m.y) + 16}">${E.esc(m.t)}</text>` : ''}</g>`; });

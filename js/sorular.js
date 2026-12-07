@@ -419,6 +419,7 @@
     const c = pick(E.CTX); const m = model(c);
     const step = c.xr[2] / m.kx;
     const x0 = rnd(c.xr[0] / m.kx + step * rint(1, Math.max(1, Math.floor((c.xr[1] - c.xr[0]) / c.xr[2]) - 1)), 6); const y0 = m.b0 + m.b1 * x0;
+    if (Math.abs(y0) < 1e-9) return G.tahmin(); // sıfır cevap beşinci seçeneği üretemiyor
     const kut = modelKutusu(m, m.b0, m.b1);
     if (Math.random() < 0.55)
       return { konu: 'tahmin', kok: `<p>${up(m.cer.t)} kullanılarak aşağıdaki model tahmin edilmiştir.</p>${kut}<p>${up(m.x)} değeri <b>${duz(x0, m.ux)}</b> olan bir ${c.birim} için tahmini ${low(m.y)} kaçtır?</p>`,

@@ -152,11 +152,18 @@ table.t tr.secili td { background: var(--vurgu-zemin); }
 .fig .egri { fill: none; stroke: var(--murekkep); stroke-width: 2; }
 .fig .isaret circle { fill: none; stroke: var(--murekkep); stroke-width: 2; }
 .fig .isaret.ortnok circle { stroke: var(--yesil); stroke-width: 2.5; }
+.fig .egri2 { fill: none; stroke: var(--kalem); stroke-width: 2; stroke-dasharray: 6 4; }
+.fig .nokta.soluk { opacity: 0.22; }
+.fig .isaret.serit circle { fill: var(--kalem); stroke: var(--kagit); stroke-width: 1.5; }
+.fig .isaret.aykiri circle { fill: var(--kalem); stroke: var(--kagit); stroke-width: 2; }
+.fig .isaret.aykiri text { fill: var(--kalem); font-weight: 600; }
+.sw-egri { border-color: var(--murekkep); } .sw-egri2 { border-color: var(--kalem); border-top-style: dashed; }
 .fig .dikey { stroke: var(--yesil); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .fig.suruklen { cursor: grabbing; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--soluk); margin: 2px 0 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid; }
+.sw.sw-aykiri { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--kalem); }
 .sw-dogru { border-color: var(--mavi); } .sw-hayalet { border-color: var(--yesil); border-top-style: dashed; }
 .sw-ort { border-color: var(--arduvaz); border-top-style: dashed; } .sw-top { border-color: var(--arduvaz); }
 .sw-acik { border-color: var(--yesil); } .sw-kal { border-color: var(--kalem); }
@@ -267,3 +274,24 @@ footer dd { margin: 0; }
   .katki-sat .katki-ray { grid-column: 1 / -1; grid-row: 2; }
   #modlar { gap: 0 16px; }
 }
+
+/* ek laboratuvarlar */
+table.t tr.boya0 td { background: color-mix(in srgb, var(--mavi) 14%, var(--kagit)); }
+table.t tr.boya1 td { background: color-mix(in srgb, var(--yesil) 14%, var(--kagit)); }
+table.t tr.boya2 td { background: color-mix(in srgb, var(--kalem) 12%, var(--kagit)); }
+table.t tr.boya3 td { background: color-mix(in srgb, var(--arduvaz) 18%, var(--kagit)); }
+.kartlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 8px 0; }
+.kart { border: 1px solid var(--murekkep); padding: 10px 12px; background: var(--kagit); }
+.kart p { margin: 0 0 8px; font: 16px/1.4 var(--serif); }
+.kart-dug { display: flex; gap: 6px; flex-wrap: wrap; }
+.kart-dug button { min-height: 40px; padding: 4px 12px; border: 1px solid var(--murekkep); border-radius: 3px; background: var(--kagit); color: var(--murekkep); cursor: pointer; font: 14px var(--sans); }
+.kart-dug button.dogru { background: var(--murekkep); color: var(--kagit); }
+.kart-dug button.yanlis { text-decoration: line-through; text-decoration-color: var(--kalem); }
+.kart .kart-not { margin: 6px 0 0; color: var(--kalem); font: italic 14px/1.4 var(--serif); }
+.secim-dug { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.secim-dug button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--murekkep); border-radius: 3px; background: var(--kagit); color: var(--murekkep); cursor: pointer; font: 15px var(--sans); }
+.secim-dug button[aria-pressed="true"] { background: var(--murekkep); color: var(--kagit); }
+.secim-dug button.dogru { box-shadow: 0 0 0 3px var(--kagit), 0 0 0 5px var(--kalem); }
+.model-tablo td.iyi { font-weight: 700; }
+.degisken-sec { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 14px; margin: 8px 0; }
+.degisken-sec label { display: flex; gap: 8px; align-items: center; min-height: 36px; font-size: 15px; }

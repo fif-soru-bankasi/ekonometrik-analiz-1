@@ -368,6 +368,7 @@
     ciz();
   }
 
+  E.LABARAC = { h, $, lejant, labVeri, eksen, veriAciklama, tahminKutusu, gorevler, olcer, kaydirici, kisa };
   E.LAB = [
     { id: 'ekk', ad: 'En küçük kareler', kisa: 'Doğruyu kendiniz yerleştirin; kalıntı karelerinin toplamını en küçük yapın.', kur: labEkk },
     { id: 'r2', ad: 'Belirlilik katsayısı', kisa: 'Gözlemleri doğruya yaklaştırın, R²’nin nasıl değiştiğini görün.', kur: labR2 },
