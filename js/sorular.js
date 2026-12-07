@@ -210,7 +210,7 @@
   }
   G.r2 = () => Math.random() < 0.4 ? G.r2sezgi() : onermeSorusu('r2', E.HAVUZ.r2, 'Belirlilik katsayısı (R²)', 'Her ifadeyi ayrı ayrı sınayıp gerekçelendirebilme; tek doğruyu ezbere tanımak yetmez.');
   G.ols = () => onermeSorusu('ols', E.HAVUZ.ols, 'Sıradan en küçük kareler yöntemi', 'Yöntemin neyi en küçük yaptığını ve tahmin doğrusunun özelliklerini ayırt edebilme.');
-  G.tanim = () => onermeSorusu('tanim', E.HAVUZ.tanim, 'Ekonometri, regresyon ve korelasyon', 'Ekonometrinin amacını ve regresyon ile korelasyonun farkını sezebilme.');
+  G.tanim = () => Math.random() < 0.35 ? G.tanimad() : onermeSorusu('tanim', E.HAVUZ.tanim, 'Ekonometri, regresyon ve korelasyon', 'Ekonometrinin amacını ve regresyon ile korelasyonun farkını sezebilme.');
   G.varsayim = () => onermeSorusu('varsayim', E.HAVUZ.varsayim, 'Basit regresyon modelinin varsayımları', 'Varsayımları ihlalleriyle karıştırmadan tanıyabilme.');
   G.gm = () => Math.random() < 0.35 ? G.sapma() : onermeSorusu('gm', E.HAVUZ.gm, 'Gauss – Markov varsayımları ve ihlalleri', 'Hangi ihlalin sapma, hangisinin yalnız varyans sorunu yarattığını ayırt edebilme.');
   G.ilgisiz = function () {
@@ -270,7 +270,7 @@
 
   /* ================= KOVARYANS VE KORELASYON ================= */
   G.kovkor = function () {
-    const P = [['Enflasyon oranı', 'İşsizlik oranı', -1, 'yüzde', 'yüzde'], ['Reklam harcaması', 'Satış', 1, 'bin ₺', 'bin adet'], ['Ders çalışma süresi', 'Sınav notu', 1, 'saat', 'puan'], ['Faiz oranı', 'Kredi talebi', -1, 'yüzde', 'milyar ₺'], ['Hava sıcaklığı', 'Doğalgaz tüketimi', -1, 'derece', 'yüz metreküp'], ['Gelir', 'Tasarruf', 1, 'bin ₺', 'bin ₺'], ['Günlük sigara sayısı', 'Akciğer kapasitesi', -1, 'adet', 'litre']];
+    const P = [['Enflasyon oranı', 'İşsizlik oranı', -1, 'yüzde', 'yüzde'], ['Reklam harcaması', 'Satış', 1, 'bin ₺', 'bin adet'], ['Ders çalışma süresi', 'Sınav notu', 1, 'saat', 'puan'], ['Faiz oranı', 'Kredi talebi', -1, 'yüzde', 'milyar ₺'], ['Hava sıcaklığı', 'Doğalgaz tüketimi', -1, 'derece', 'yüz metreküp'], ['Gelir', 'Tasarruf', 1, 'bin ₺', 'bin ₺'], ['Günlük sigara sayısı', 'Akciğer kapasitesi', -1, 'adet', 'litre'], ['Şube sayısı', 'Mevduat hacmi', 1, 'on şube', 'milyar ₺'], ['Kredi faizi', 'Konut satışı', -1, 'yüzde', 'on bin adet'], ['Dolar kuru değişimi', 'Aylık enflasyon', 1, 'yüzde', 'yüzde'], ['Hisse başına temettü', 'Hisse fiyatı', 1, '₺', 'on ₺'], ['Fon getirisi', 'Fona para girişi', 1, 'yüzde', 'milyon ₺'], ['Kredi notu', 'Kredi faizi', -1, 'yüz puan', 'yüzde'], ['Fiyat oynaklığı', 'İşlem hacmi', 1, 'yüzde', 'yüz milyon ₺'], ['İşsizlik oranı', 'Enflasyondaki değişme', -1, 'yüzde', 'yüzde puan'], ['Ortalama sıcaklık', 'Elektrik faturası', -1, 'on derece', 'yüz ₺'], ['Kardeş sayısı', 'Eğitim süresi', -1, 'kişi', 'yıl'], ['Mağaza alanı', 'Aylık ciro', 1, 'yüz metrekare', 'yüz bin ₺'], ['Deneyim', 'Aylık ücret', 1, 'yıl', 'on bin ₺'], ['Reel kur endeksi', 'İhracat', -1, 'on puan', 'milyar dolar'], ['Haftalık çalışma süresi', 'Günlük uyku süresi', -1, 'on saat', 'saat'], ['Kart limiti', 'Kart harcaması', 1, 'on bin ₺', 'bin ₺']];
     for (let t = 0; t < 500; t++) {
       const p = pick(P); const n = pick([5, 5, 6]);
       const xs = Array.from({ length: n }, () => rint(1, 9)), ys = Array.from({ length: n }, () => rint(1, 12));
@@ -291,11 +291,12 @@
         sayi: [{ e: korMu ? 'Korelasyon katsayısı (r)' : 'Kovaryans', c, d: 2, tol: korMu ? 0.01 : 0.02, diag }], adim,
         olcer: 'Kovaryans ile korelasyonun farkını (ölçek ve sınır) ve n − 1 bölmesinin nedenini bilerek hesaplama.' };
     }
+    return G.kovkor();
   };
 
   /* ================= KATSAYI HESAPLAMA ================= */
   G.hesap = function () {
-    const c = pick(E.CTX); const v = veriUret(c, pick([5, 5, 6]), { el: true }); if (!v) return G.hesap();
+    const c = pick(E.CTX.filter(c => c.xr[1] <= 1000)); const v = veriUret(c, pick([5, 5, 6]), { el: true }); if (!v) return G.hesap();
     const m = v.m, o = v.o, n = v.xs.length, yh = v.xs.map(x => o.b0 + o.b1 * x);
     if (Math.max(...v.xs.map(Math.abs)) > 1000 || Math.max(...v.ys.map(Math.abs)) > 9999) return G.hesap();
     const XL = `${up(m.x)} (X, ${m.ux})`, YL = `${up(m.y)} (Y, ${m.uy})`;
@@ -467,7 +468,15 @@
     { y: 'Aylık kira', yb: 'bin ₺', x: 'Daire büyüklüğü', xb: 'metrekare', gx: 20, gy: 5, xmax: 160, ymax: 40, b0: [5, 10], k: [1] },
     { y: 'Günlük süt verimi', yb: 'litre', x: 'Günlük yem miktarı', xb: 'kilogram', gx: 2, gy: 5, xmax: 14, ymax: 45, b0: [5, 10], k: [1] },
     { y: 'Otel doluluk oranı', yb: 'yüzde', x: 'Gecelik oda fiyatı', xb: 'bin ₺', gx: 1, gy: 10, xmax: 8, ymax: 100, b0: [90, 100], k: [-1] },
-    { y: 'Aylık elektrik faturası', yb: '₺', x: 'Elektrik tüketimi', xb: 'kilovatsaat', gx: 50, gy: 100, xmax: 400, ymax: 1000, b0: [100, 200], k: [1] }
+    { y: 'Aylık elektrik faturası', yb: '₺', x: 'Elektrik tüketimi', xb: 'kilovatsaat', gx: 50, gy: 100, xmax: 400, ymax: 1000, b0: [100, 200], k: [1] },
+    { y: 'Gram altın fiyatı', yb: 'bin ₺', x: 'Dolar kuru', xb: '₺', gx: 5, gy: 0.5, xmax: 45, ymax: 5, b0: [0, 0.5], k: [1] },
+    { y: 'Mevduat hacmi', yb: 'milyar ₺', x: 'Şube sayısı', xb: 'şube', gx: 20, gy: 1, xmax: 200, ymax: 14, b0: [1, 2], k: [1] },
+    { y: 'Kaldıraç oranı', yb: 'yüzde', x: 'Toplam varlıklar', xb: 'milyar ₺', gx: 1, gy: 5, xmax: 10, ymax: 90, b0: [20, 25, 30], k: [1, 2] },
+    { y: 'Aylık doğalgaz tüketimi', yb: 'milyon metreküp', x: 'Aylık ortalama sıcaklık', xb: 'derece', gx: 5, gy: 100, xmax: 30, ymax: 1300, b0: [900, 1000], k: [-1] },
+    { y: 'Aylık kredi kartı harcaması', yb: 'bin ₺', x: 'Kart limiti', xb: 'bin ₺', gx: 10, gy: 2, xmax: 100, ymax: 26, b0: [2, 4], k: [1] },
+    { y: 'Hisse senedi fiyatı', yb: '₺', x: 'Hisse başına temettü', xb: '₺', gx: 1, gy: 10, xmax: 10, ymax: 150, b0: [10, 20], k: [1] },
+    { y: 'Aylık ciro', yb: 'milyon ₺', x: 'Mağaza alanı', xb: 'metrekare', gx: 100, gy: 0.5, xmax: 700, ymax: 4.5, b0: [0.5, 1], k: [1] },
+    { y: 'Bireysel kredi faizi', yb: 'yüzde', x: 'Kredi notu', xb: 'yüz puan', gx: 2, gy: 5, xmax: 20, ymax: 80, b0: [70, 75], k: [-1] }
   ];
   function grafikVeri(g) {
     for (let t = 0; t < 300; t++) {
@@ -530,7 +539,12 @@
     { y: 'Hane tüketim harcaması', x: ['Gelir', 'Hane büyüklüğü', 'Kredi kartı limiti'], n: [150, 200, 320] },
     { y: 'Aylık ücret', x: ['Eğitim süresi', 'Deneyim', 'Haftalık çalışma süresi'], n: [300, 450, 526] },
     { y: 'Konut fiyatı', x: ['Metrekare', 'Oda sayısı', 'Binanın yaşı'], n: [120, 250, 400] },
-    { y: 'Doğum ağırlığı', x: ['Annenin içtiği sigara sayısı', 'Annenin yaşı', 'Hane geliri'], n: [694, 1388] }
+    { y: 'Doğum ağırlığı', x: ['Annenin içtiği sigara sayısı', 'Annenin yaşı', 'Hane geliri'], n: [694, 1388] },
+    { y: 'Hisse senedinin aylık getirisi', x: ['Piyasa getirisi', 'Firma büyüklüğü', 'Defter değeri / piyasa değeri oranı'], n: [120, 240, 600] },
+    { y: 'Bankanın kredi hacmi', x: ['Mevduat', 'Özkaynak', 'Şube sayısı'], n: [30, 330] },
+    { y: 'Aylık enflasyon', x: ['Dolar kurundaki değişme', 'Para arzı büyümesi', 'Petrol fiyatındaki değişme'], n: [120, 192] },
+    { y: 'Kaldıraç oranı', x: ['Firma büyüklüğü', 'Kârlılık', 'Maddi duran varlıkların payı'], n: [200, 2200] },
+    { y: 'Aylık ihracat', x: ['Reel efektif kur', 'Dış talep endeksi', 'Ticaret anlaşması sayısı'], n: [132, 360] }
   ];
   G.kareler = function () {
     const v = Math.random();
@@ -618,10 +632,10 @@
 
   /* ================= LOGARİTMİK MODELLER ================= */
   const LCTX = {
-    ld: [{ y: 'Aylık ücret', x: 'Eğitim süresi', xb: 'yıl', b: [0.04, 0.06, 0.08, 0.11] }, { y: 'Kira', x: 'Dairenin büyüklüğü', xb: 'metrekare', b: [0.005, 0.008, 0.012] }, { y: 'Şirket değeri', x: 'Araştırma ve geliştirme çalışanı sayısı', xb: 'kişi', b: [0.02, 0.03, 0.05] }, { y: 'Konut fiyatı', x: 'Binanın yaşı', xb: 'yıl', b: [-0.01, -0.015, -0.02] }],
-    dl: [{ y: 'Sağlık harcaması', yb: '₺', x: 'Kişi başına gelir', b: [1200, 4500, 45000] }, { y: 'Sınav puanı', yb: 'puan', x: 'Ders çalışma süresi', b: [8, 12, 25] }, { y: 'Günlük satış', yb: 'adet', x: 'Reklam harcaması', b: [150, 300, 600] }, { y: 'Haftalık çalışma süresi', yb: 'saat', x: 'Saatlik ücret', b: [4, 6, 9] }],
-    ll: [{ y: 'Talep miktarı', x: 'Fiyat', b: [-0.3, -0.8, -1.2, -1.5] }, { y: 'Üretim', x: 'Sermaye', b: [0.35, 0.4, 0.6] }, { y: 'İthalat', x: 'Milli gelir', b: [1.2, 1.6, 1.98] }, { y: 'Benzin talebi', x: 'Benzin fiyatı', b: [-0.2, -0.35] }],
-    dd: [{ y: 'Tüketim', yb: 'bin ₺', x: 'Gelir', xb: 'bin ₺', b: [0.6, 0.75, 0.8] }, { y: 'Satış', yb: 'adet', x: 'Reklam harcaması', xb: 'bin ₺', b: [4, 6, 9] }]
+    ld: [{ y: 'Aylık ücret', x: 'Eğitim süresi', xb: 'yıl', b: [0.04, 0.06, 0.08, 0.11] }, { y: 'Kira', x: 'Dairenin büyüklüğü', xb: 'metrekare', b: [0.005, 0.008, 0.012] }, { y: 'Şirket değeri', x: 'Araştırma ve geliştirme çalışanı sayısı', xb: 'kişi', b: [0.02, 0.03, 0.05] }, { y: 'Konut fiyatı', x: 'Binanın yaşı', xb: 'yıl', b: [-0.01, -0.015, -0.02] }, { y: 'Hisse senedi fiyatı', x: 'Hisse başına kâr', xb: '₺', b: [0.03, 0.05, 0.08] }, { y: 'Konut fiyatı', x: 'Metroya yürüme süresi', xb: 'dakika', b: [-0.01, -0.02] }, { y: 'Fon büyüklüğü', x: 'Fonun yaşı', xb: 'yıl', b: [0.07, 0.1] }, { y: 'Aylık ihracat', x: 'Ticaret anlaşması sayısı', xb: 'anlaşma', b: [0.02, 0.04] }],
+    dl: [{ y: 'Sağlık harcaması', yb: '₺', x: 'Kişi başına gelir', b: [1200, 4500, 45000] }, { y: 'Sınav puanı', yb: 'puan', x: 'Ders çalışma süresi', b: [8, 12, 25] }, { y: 'Günlük satış', yb: 'adet', x: 'Reklam harcaması', b: [150, 300, 600] }, { y: 'Haftalık çalışma süresi', yb: 'saat', x: 'Saatlik ücret', b: [4, 6, 9] }, { y: 'Kâr marjı', yb: 'yüzde puan', x: 'Firma büyüklüğü', b: [1.5, 2.5] }, { y: 'Aylık tasarruf', yb: '₺', x: 'Hane geliri', b: [800, 1500, 2500] }, { y: 'Ortalama yaşam süresi', yb: 'yıl', x: 'Kişi başına gelir', b: [300, 450, 600] }],
+    ll: [{ y: 'Talep miktarı', x: 'Fiyat', b: [-0.3, -0.8, -1.2, -1.5] }, { y: 'Üretim', x: 'Sermaye', b: [0.35, 0.4, 0.6] }, { y: 'İthalat', x: 'Milli gelir', b: [1.2, 1.6, 1.98] }, { y: 'Benzin talebi', x: 'Benzin fiyatı', b: [-0.2, -0.35] }, { y: 'Konut kredisi talebi', x: 'Kredi faizi', b: [-0.6, -0.9] }, { y: 'Turist sayısı', x: 'Avro kuru', b: [0.4, 0.7] }, { y: 'Para talebi', x: 'Milli gelir', b: [0.8, 1.1] }, { y: 'Elektrik talebi', x: 'Elektrik fiyatı', b: [-0.15, -0.3] }, { y: 'Şirket değeri', x: 'Satışlar', b: [0.7, 0.9] }],
+    dd: [{ y: 'Tüketim', yb: 'bin ₺', x: 'Gelir', xb: 'bin ₺', b: [0.6, 0.75, 0.8] }, { y: 'Satış', yb: 'adet', x: 'Reklam harcaması', xb: 'bin ₺', b: [4, 6, 9] }, { y: 'Aylık kira', yb: '₺', x: 'Daire büyüklüğü', xb: 'metrekare', b: [100, 150] }, { y: 'Mevduat hacmi', yb: 'milyon ₺', x: 'Şube sayısı', xb: 'şube', b: [30, 45] }, { y: 'Gram altın fiyatı', yb: '₺', x: 'Dolar kuru', xb: '₺', b: [75, 82] }]
   };
   const LAD = { ld: 'Log-düzey (yarı esnek)', dl: 'Düzey-log', ll: 'Log-log (esneklik)', dd: 'Düzey-düzey (doğrusal)' };
   const LKURAL = { ld: 'Yalnız bağımlı değişken logaritmik: 1 birim artış → bağımlı değişkende yaklaşık yüzde (100 · β) değişme.', dl: 'Yalnız açıklayıcı değişken logaritmik: yüzde 1 artış → bağımlı değişkende (β / 100) birim değişme.', ll: 'İki taraf da logaritmik: yüzde 1 artış → bağımlı değişkende yüzde β değişme. β esnekliktir.', dd: 'Logaritma yok: 1 birim artış → β birim değişme.' };
@@ -659,7 +673,11 @@
     const S = [
       { y: 'konut fiyatı', l: 'havadaki karbondioksit yoğunluğu', d: 'oda sayısı', du: 'oda', bl: [-0.652, -0.718, -0.54], bd: [0.081, 0.11, 0.25], a: [9.2, 11.08] },
       { y: 'ücret', l: 'firma büyüklüğü', d: 'deneyim', du: 'yıl', bl: [0.12, 0.18], bd: [0.02, 0.035], a: [1.8, 2.3] },
-      { y: 'ihracat', l: 'reel döviz kuru', d: 'ticaret anlaşması sayısı', du: 'anlaşma', bl: [0.45, 0.8], bd: [0.04, 0.06], a: [3.4, 4.1] }
+      { y: 'ihracat', l: 'reel döviz kuru', d: 'ticaret anlaşması sayısı', du: 'anlaşma', bl: [0.45, 0.8], bd: [0.04, 0.06], a: [3.4, 4.1] },
+      { y: 'hisse senedi fiyatı', l: 'hisse başına kâr', d: 'şirketin yaşı', du: 'yıl', bl: [0.6, 0.9], bd: [0.005, 0.012], a: [1.2, 2.1] },
+      { y: 'kredi talebi', l: 'kredi faizi', d: 'şube sayısı', du: 'şube', bl: [-0.7, -1.1], bd: [0.003, 0.006], a: [6.5, 7.2] },
+      { y: 'elektrik talebi', l: 'elektrik fiyatı', d: 'ortalama sıcaklık', du: 'derece', bl: [-0.2, -0.35], bd: [0.01, 0.02], a: [5.1, 5.8] },
+      { y: 'turist sayısı', l: 'avro kuru', d: 'yeni otel sayısı', du: 'otel', bl: [0.4, 0.7], bd: [0.015, 0.03], a: [8.3, 9.1] }
     ];
     const s = pick(S); const bl = pick(s.bl), bd = pick(s.bd), a = pick(s.a);
     const eq = `ln(${s.y}) = ${f(a, 4)} ${sg(bl)} ${f(Math.abs(bl), 4)} · ln(${s.l}) + ${f(bd, 4)} · ${s.d}`;
@@ -713,7 +731,7 @@
       return { konu: 'coklu', kok: `<p>Aşağıdaki model tahmin edilmiştir:</p><p class="eq">${eq}</p>${birim}<p><b>A:</b> ${ozell(A)}.<br><b>B:</b> ${ozell(Bv)}.</p><p>Modele göre B’nin tahmini ${low(c.y)} değeri A’nınkinden ne kadar farklıdır (B − A)?</p>`,
         sayi: [{ e: 'Fark (B − A), ' + c.yb, c: fark, d: c.d, tol: Math.pow(10, -c.d), diag }],
         adim: [{ b: '1. Neyin değiştiğine bakın', h: `Farklı olan: ${k.map(i => low(c.v[i].ad)).join(' ve ')}. Diğerlerinin katkısı birbirini götürür.` },
-          { b: '2. Her farkı katsayıyla çarpın', h: k.map(i => `<span class="f">${f(c.v[i].b, 4)} · (${f(Bv[i], 4)} − ${f(A[i], 4)}) = ${f(c.v[i].b * (Bv[i] - A[i]), 4)}</span>`).join('<br>') },
+          { b: '2. Her farkı katsayıyla çarpın', h: k.map(i => `<span class="f">${f(c.v[i].b, 4)} · (${f(Bv[i], 4)} − ${A[i] < 0 ? '(' + f(A[i], 4) + ')' : f(A[i], 4)}) = ${f(c.v[i].b * (Bv[i] - A[i]), 4)}</span>`).join('<br>') },
           { b: '3. Toplayın', h: `<span class="f">ΔŶ = <span class="hl">${f(fark, c.d)} ${c.yb}</span></span>. Sabit terim farkta yer almaz.` }],
         olcer: 'Çoklu regresyonda “diğer değişkenler sabitken” fikrini fark hesabıyla somutlaştırabilme.' };
     }
@@ -733,7 +751,12 @@
       { m: 'Elektrik tüketimi = β₀ + β₁ · Sıcaklık (santigrat) + β₂ · Sıcaklık (fahrenhayt) + u', ek: 'Fahrenhayt = 32 + 1,8 · Santigrat', n: 'Aynı büyüklük iki birimle ölçülmüş: tam doğrusal bağ var.' },
       { m: 'Tasarruf oranı = β₀ + β₁ · Gıda payı + β₂ · Konut payı + β₃ · Diğer harcamalar payı + u', ek: 'Üç pay her hane için toplam yüzde 100’dür.', n: 'Payların toplamı sabit (100): sabit terimle birlikte tam doğrusal bağ oluşur.' },
       { m: 'Kira = β₀ + β₁ · Metrekare + β₂ · Santimetrekare + u', ek: '1 metrekare = 10.000 santimetrekare', n: 'Aynı büyüklük iki birimle ölçülmüş.' },
-      { m: 'Ücret = β₀ + β₁ · Kadın + β₂ · Erkek + β₃ · Eğitim + u', ek: 'Kadın ve Erkek kukla değişkenleri her gözlemde toplam 1’dir.', n: 'Kadın + Erkek = 1 = sabit terimin değişkeni: kukla değişken tuzağı.' }
+      { m: 'Ücret = β₀ + β₁ · Kadın + β₂ · Erkek + β₃ · Eğitim + u', ek: 'Kadın ve Erkek kukla değişkenleri her gözlemde toplam 1’dir.', n: 'Kadın + Erkek = 1 = sabit terimin değişkeni: kukla değişken tuzağı.' },
+      { m: 'Kâr = β₀ + β₁ · Satış geliri + β₂ · Toplam maliyet + β₃ · Brüt kâr + u', ek: 'Brüt kâr ≡ Satış geliri − Toplam maliyet', n: 'Brüt kâr diğer iki açıklayıcının farkıdır.' },
+      { m: 'Hisse getirisi = β₀ + β₁ · Piyasa getirisi (yüzde) + β₂ · Piyasa getirisi (binde) + u', ek: 'Binde değer = 10 · yüzde değer', n: 'Aynı büyüklük iki ölçekle yazılmış.' },
+      { m: 'Fiyat = β₀ + β₁ · Dolar cinsinden maliyet + β₂ · Lira cinsinden maliyet + u', ek: 'Veriler tek bir günde toplanmış; o günün kuru tüm gözlemler için aynıdır.', n: 'Tek kurla çevrildiği için Lira cinsinden maliyet = kur · Dolar cinsinden maliyet: tam doğrusal bağ.' },
+      { m: 'Satış = β₀ + β₁ · İlkbahar + β₂ · Yaz + β₃ · Sonbahar + β₄ · Kış + u', ek: 'Dört mevsim kuklası her gözlemde toplam 1’dir.', n: 'Dört kukla toplamı sabit terimin değişkenine eşit: kukla değişken tuzağı.' },
+      { m: 'Not = β₀ + β₁ · Doğru sayısı + β₂ · Yanlış sayısı + β₃ · Boş sayısı + u', ek: 'Sınav 40 sorudur; her öğrenci için Doğru + Yanlış + Boş = 40.', n: 'Üç sayının toplamı sabit: sabit terimle birlikte tam doğrusal bağ.' }
     ];
     const tamOlmayan = [
       { t: 'Ücret = β₀ + β₁ · Deneyim + β₂ · Deneyim² + u', n: 'Karesi alınmış değişken doğrusal bir dönüşüm değildir; tam çoklu doğrusallık yok.', y: 'Kare terimi tam çoklu doğrusallık sanma' },
@@ -741,6 +764,10 @@
       { t: 'Ücret = β₀ + β₁ · Eğitim + β₂ · Deneyim + u (eğitim ile deneyim arasındaki korelasyon 0,92)', n: 'Korelasyon çok yüksek ama tam değil; varsayım ihlal edilmez, yalnız varyans büyür.', y: 'Yüksek korelasyonu tam bağ sanma' },
       { t: 'Not ortalaması = β₀ + β₁ · Çalışma süresi + β₂ · Uyku süresi + u', n: 'İki değişken arasında tanım gereği bir bağ yok.', y: 'Kavramsal yakınlığı tam bağ sanma' },
       { t: 'Fiyat = β₀ + β₁ · Metrekare + β₂ · Oda sayısı + u', n: 'Oda sayısı metrekareyle ilişkili olabilir ama tam doğrusal bir fonksiyonu değildir.', y: 'Yüksek korelasyonu tam bağ sanma' },
+      { t: 'Ücret = β₀ + β₁ · Yaş + β₂ · Deneyim + u (yaş ile deneyim arasındaki korelasyon 0,97)', n: 'Korelasyon çok yüksek ama 1 değil: herkes çalışmaya aynı yaşta başlamaz.', y: 'Yüksek korelasyonu tam bağ sanma' },
+      { t: 'Getiri = β₀ + β₁ · Piyasa getirisi + β₂ · (Piyasa getirisi)² + u', n: 'Kare doğrusal bir dönüşüm değildir.', y: 'Kare terimi tam çoklu doğrusallık sanma' },
+      { t: 'Kredi faizi = β₀ + β₁ · Kredi notu + β₂ · Gelir + u', n: 'İki değişken ilişkili olabilir ama biri diğerinin tam doğrusal fonksiyonu değildir.', y: 'Kavramsal yakınlığı tam bağ sanma' },
+      { t: 'Ücret = β₀ + β₁ · Kadın + β₂ · Eğitim + u (Kadın: kadınsa 1, erkekse 0)', n: 'Tek kukla kullanılmış; erkekler temel gruptur. Tuzak yok.', y: 'Tek kuklayı tuzak sanma' },
       { t: 'Tasarruf = β₀ + β₁ · Gelir + β₂ · Tüketim + u (Tasarruf ≡ Gelir − Tüketim)', n: 'Özdeşlik bağımlı değişkeni içeriyor; açıklayıcılar arasında tam bağ yok. Bu model başka bir nedenle anlamsızdır: sonuç önceden bellidir.', y: 'Bağımlı değişkeni içeren özdeşliği tam çoklu doğrusallık sanma' }
     ];
     const v = Math.random();
@@ -767,7 +794,8 @@
   };
 
   /* ================= İHMAL EDİLEN DEĞİŞKEN ================= */
-  const IC = [{ y: 'Maaş', x1: 'Eğitim', x2: 'Yetenek', u1: 'yıl', yu: 'bin ₺' }, { y: 'Not ortalaması', x1: 'Ders çalışma süresi', x2: 'Önceki başarı', u1: 'saat', yu: 'puan' }, { y: 'Konut fiyatı', x1: 'Metrekare', x2: 'Semtin gelir düzeyi', u1: 'metrekare', yu: 'bin ₺' }, { y: 'Satış', x1: 'Reklam harcaması', x2: 'Rakip firma fiyatı', u1: 'bin ₺', yu: 'adet' }, { y: 'Uyku süresi', x1: 'Çalışma süresi', x2: 'Stres düzeyi', u1: 'saat', yu: 'dakika' }, { y: 'Doğum ağırlığı', x1: 'Annenin içtiği sigara sayısı', x2: 'Hane geliri', u1: 'adet', yu: 'gram' }];
+  const IC = [{ y: 'Maaş', x1: 'Eğitim', x2: 'Yetenek', u1: 'yıl', yu: 'bin ₺' }, { y: 'Not ortalaması', x1: 'Ders çalışma süresi', x2: 'Önceki başarı', u1: 'saat', yu: 'puan' }, { y: 'Konut fiyatı', x1: 'Metrekare', x2: 'Semtin gelir düzeyi', u1: 'metrekare', yu: 'bin ₺' }, { y: 'Satış', x1: 'Reklam harcaması', x2: 'Rakip firma fiyatı', u1: 'bin ₺', yu: 'adet' }, { y: 'Uyku süresi', x1: 'Çalışma süresi', x2: 'Stres düzeyi', u1: 'saat', yu: 'dakika' }, { y: 'Doğum ağırlığı', x1: 'Annenin içtiği sigara sayısı', x2: 'Hane geliri', u1: 'adet', yu: 'gram' },
+    { y: 'Fona para girişi', x1: 'Fonun geçmiş getirisi', x2: 'Fonun reklam harcaması', u1: 'yüzde puan', yu: 'milyon ₺' }, { y: 'Hisse getirisi', x1: 'Piyasa getirisi', x2: 'Sektör getirisi', u1: 'yüzde puan', yu: 'yüzde puan' }, { y: 'Kredi faizi', x1: 'Kredi notu', x2: 'Müşterinin geliri', u1: 'puan', yu: 'yüzde puan' }, { y: 'Mevduat hacmi', x1: 'Şube sayısı', x2: 'Bankanın büyüklüğü', u1: 'şube', yu: 'milyon ₺' }, { y: 'Konut satışı', x1: 'Kredi faizi', x2: 'Hane geliri', u1: 'yüzde puan', yu: 'adet' }, { y: 'Ücret', x1: 'Yabancı dil puanı', x2: 'Yurt dışı deneyimi', u1: 'puan', yu: '₺' }, { y: 'İhracat', x1: 'Reel kur', x2: 'Dış talep', u1: 'endeks puanı', yu: 'milyar dolar' }, { y: 'Kâr marjı', x1: 'Firma büyüklüğü', x2: 'Pazar payı', u1: 'milyar ₺', yu: 'yüzde puan' }];
   G.ihmal = function () {
     const c = pick(IC);
     if (Math.random() < 0.4) {
@@ -800,7 +828,7 @@
       if (tip === 'huni') e = z * (0.15 + 0.32 * x); else if (tip === 'ters') e = z * (0.15 + 0.32 * (10 - x)); else if (tip === 'sabit') e = z * 1.4; else e = 0.32 * (x - 5.5) ** 2 - 2.2 + z * 0.5;
       pts.push([x, Math.max(-5.8, Math.min(5.8, e))]);
     }
-    const ctx = pick([['Hane geliri (bin ₺)', 'Gıda harcaması kalıntıları'], ['Firma büyüklüğü (çalışan)', 'Kâr kalıntıları'], ['Yaş (yıl)', 'Ücret kalıntıları'], ['Ülkenin gelir düzeyi', 'Enflasyon kalıntıları']]);
+    const ctx = pick([['Hane geliri (bin ₺)', 'Gıda harcaması kalıntıları'], ['Firma büyüklüğü (çalışan)', 'Kâr kalıntıları'], ['Yaş (yıl)', 'Ücret kalıntıları'], ['Ülkenin gelir düzeyi', 'Enflasyon kalıntıları'], ['Firmanın toplam varlıkları (milyar ₺)', 'Kaldıraç kalıntıları'], ['Kart limiti (bin ₺)', 'Kart harcaması kalıntıları'], ['Şube sayısı', 'Mevduat kalıntıları'], ['Hane büyüklüğü (kişi)', 'Kira harcaması kalıntıları'], ['Kişi başı gelir (bin dolar)', 'Sağlık harcaması kalıntıları']]);
     const hepsi = ['Değişen varyans: kalıntıların yayılımı açıklayıcı değişken arttıkça genişliyor.', 'Değişen varyans: kalıntıların yayılımı açıklayıcı değişken arttıkça daralıyor.', 'Belirgin bir sorun yok: kalıntılar sıfır çevresinde her yerde benzer genişlikte dağılıyor.', 'İlişki doğrusal değil: kalıntılar sistematik bir eğri çiziyor; model kalıbı yanlış kurulmuş olabilir.', 'Tam çoklu doğrusallık: kalıntılar aynı doğru üzerinde toplanıyor.'];
     const neden = ['Yayılım sağa doğru genişliyor.', 'Yayılım sağa doğru daralıyor.', 'Yayılım her yerde benzer ve kalıp yok.', 'Kalıntılarda eğri biçiminde bir kalıp var.', 'Tam çoklu doğrusallık açıklayıcı değişkenler arasındaki bir sorundur; kalıntı grafiğinden okunmaz.'];
     const di = { huni: 0, ters: 1, sabit: 2, egri: 3 }[tip];
@@ -813,7 +841,7 @@
 
   /* ================= DOĞRU / YANLIŞ BLOĞU (karışık) ================= */
   G.dy = function () {
-    const havuzlar = ['r2', 'ols', 'tanim', 'varsayim', 'gm'];
+    const havuzlar = ['r2', 'ols', 'tanim', 'varsayim', 'gm', 'veri2', 'tahminci', 'r2ek', 'hata'];
     const sec = []; const gs = new Set();
     for (let t = 0; t < 200 && sec.length < 6; t++) { const h = pick(havuzlar); const x = pick(E.HAVUZ[h]); const key = h + ':' + x.g; if (gs.has(key)) continue; gs.add(key); sec.push(x); }
     const kd = sec.filter(x => x.d).length; if (kd < 2 || kd > 4) return G.dy();
@@ -836,18 +864,302 @@
       olcer: 'Karışık sıralanmış bir hesap tablosundan doğru sütunları seçebilme.' };
   };
 
+  /* ================= NİCEL – NİTEL VERİ, DENEYSEL VERİ ================= */
+  const NITEL = ['cinsiyet', 'medeni durum', 'meslek', 'doğum yeri', 'firmanın faaliyet gösterdiği sektör', 'şirketin borsada işlem görüp görmediği', 'hane reisinin eğitim düzeyi (ilkokul, lise, üniversite)', 'kredi kartı türü (standart, altın, platin)', 'müşterinin bankayla çalışma kanalı (şube, internet, mobil)', 'kredi başvurusunun sonucu (onay, ret)', 'cinsiyet (kadınsa 1, erkekse 0 diye kodlanmış)', 'şehir ya da kırsal yerleşim'];
+  const NICEL = ['kişi başına düşen gelir', 'yaş', 'aylık kira', 'hisse senedi fiyatı', 'çalışan sayısı', 'yıllık ihracat tutarı', 'enflasyon oranı', 'kredi notu (1 ile 1.900 arasında puan)', 'hane büyüklüğü (kişi)', 'mevduat faizi', 'şube sayısı', 'haftalık çalışma süresi'];
+  const DENEY = [
+    { t: 'Bir banka, yeni mobil uygulamasının etkisini görmek için müşterilerini kura ile iki gruba ayırıp uygulamayı yalnız birine açıyor.', d: 1 },
+    { t: 'Bir öğretim üyesi, ödev geri bildiriminin etkisini görmek için öğrencileri kura ile iki gruba ayırıp yalnız birine ayrıntılı geri bildirim veriyor.', d: 1 },
+    { t: 'Bir zincir market, aynı ürünü rastgele seçilen şubelerde indirimli, diğerlerinde normal fiyatla satıp satışları karşılaştırıyor.', d: 1 },
+    { t: 'Bir tarım kooperatifi, tarlaları kura ile iki gruba ayırıp yalnız birine yeni gübreyi uyguluyor.', d: 1 },
+    { t: 'Bir araştırmacı, bankanın kayıtlarından müşterilerin kredi notlarını ve ödedikleri faizleri derliyor.', d: 0 },
+    { t: 'Bir araştırmacı, Türkiye İstatistik Kurumu’nun hane anketinden gelir ve tüketim bilgilerini alıyor.', d: 0 },
+    { t: 'Bir öğrenci, Borsa İstanbul’daki şirketlerin geçmiş temettü ve fiyat verilerini derliyor.', d: 0 },
+    { t: 'Bir araştırmacı, illerin trafik kazası ve araç sayısı verilerini resmî istatistiklerden topluyor.', d: 0 },
+    { t: 'Bir analist, fonların geçmiş getirilerini ve sonraki aylarda aldıkları para girişlerini karşılaştırıyor.', d: 0 }
+  ];
+  G.nitel = function () {
+    const v = Math.random();
+    if (v < 0.3) {
+      const nitelMi = Math.random() < 0.6;
+      const dog = pick(nitelMi ? NITEL : NICEL), yan = sample(nitelMi ? NICEL : NITEL, 4);
+      return { konu: 'nitel', kok: `<p>Aşağıdaki değişkenlerden hangisi <b>${nitelMi ? 'nitel' : 'nicel'}</b> bir değişkendir?</p>`,
+        secenek: E.opts({ t: up(dog), n: nitelMi ? 'Bir nitelik ya da kategori bildirir; sayıyla kodlansa bile kodlar yalnız etikettir.' : 'Sayısal olarak ölçülür; toplama, ortalama alma gibi işlemler anlamlıdır.' }, yan.map(t => ({ t: up(t), n: nitelMi ? 'Bu sayısal olarak ölçülen nicel bir değişkendir.' : 'Bu bir kategori bildiren nitel değişkendir.', y: 'Nicel ile niteli karıştırma' }))),
+        adim: [{ b: 'Tek soru sorun', h: 'Bu değişkenin iki gözlemi arasındaki farkı “ne kadar” diye sayıyla anlatabilir miyim? Anlatabiliyorsam nicel, yalnız “farklı kategori” diyebiliyorsam nitel.' }, { b: 'Kodlama tuzağı', h: 'Kadına 1, erkeğe 0 demek değişkeni nicel yapmaz. Ortalaması (örneğin 0,46) yalnız kadınların payını verir.' }, { b: 'Sonuç', h: `<span class="hl">${up(dog)}</span>: ${nitelMi ? 'nitel' : 'nicel'}.` }],
+        olcer: 'Nicel ve nitel değişkeni ölçümün anlamından ayırt edebilme; sayıyla kodlamanın niteliği değiştirmediğini bilme.' };
+    }
+    if (v < 0.5) {
+      let s; do { s = [...sample(NITEL, rint(1, 2)), ...sample(NICEL, rint(1, 2))].slice(0, 3); } while (s.length < 3);
+      s = shuffle(s).map(t => ({ t: up(t), d: NITEL.includes(t), n: NITEL.includes(t) ? 'Nitel: kategori bildirir.' : 'Nicel: sayısal ölçülür.' }));
+      return { konu: 'nitel', kok: `<p>Bir araştırmacının veri setinde şu değişkenler var:</p>${onermeListe(s)}<p>Bunlardan hangileri <b>nitel</b> değişkendir?</p>`,
+        secenek: E.onermeOpts(s.map(x => x.d)), adim: s.map((x, i) => ({ b: `${RN[i]}. ${x.d ? 'nitel' : 'nicel'}`, h: x.t + ': ' + x.n })),
+        olcer: 'Bir veri setindeki değişkenleri ölçüm düzeyine göre sınıflandırabilme.' };
+    }
+    if (v < 0.75) {
+      const deneyMi = Math.random() < 0.5;
+      const dog = pick(DENEY.filter(x => !!x.d === deneyMi)), yan = sample(DENEY.filter(x => !!x.d !== deneyMi), 4);
+      return { konu: 'nitel', kok: `<p>Aşağıdaki veri toplama yollarından hangisi <b>${deneyMi ? 'deneysel' : 'deneysel olmayan (gözlemsel)'}</b> veri üretir?</p>`,
+        secenek: E.opts({ t: dog.t, n: deneyMi ? 'Araştırmacı müdahaleyi kendisi rastgele atıyor: deneysel veri.' : 'Araştırmacı hiçbir şeyi atamıyor, olanı derliyor: gözlemsel veri.' }, yan.map(x => ({ t: x.t, n: x.d ? 'Burada müdahale rastgele atanıyor; bu deneysel veridir.' : 'Burada veri olduğu gibi derleniyor; bu gözlemsel veridir.', y: 'Deneysel ile gözlemsel veriyi karıştırma' }))),
+        adim: [{ b: 'Ayırt edici soru', h: 'Araştırmacı, incelenen etkeni (ilaç, indirim, gübre) birimlere kendisi ve rastgele mi atıyor?' }, { b: 'Neden önemli?', h: 'Rastgele atamada gruplar diğer özelliklerde ortalamada benzer olur; fark, etkenin etkisini gösterir. Gözlemsel veride gruplar başka yönlerden de farklı olabilir; bu yüzden regresyonda “diğer etkenler sabitken” koşulunu modelle sağlamaya çalışırız.' }, { b: 'İktisatta', h: 'Faiz, kur, gelir gibi değişkenler rastgele atanamaz; iktisadi verinin çoğu gözlemseldir.' }],
+        olcer: 'Deneysel ve gözlemsel veriyi ayırt edip ceteris paribus sorununu buna bağlayabilme.' };
+    }
+    return onermeSorusu('nitel', E.HAVUZ.veri2, 'Veri türleri ve ölçüm düzeyi', 'Nicel – nitel, deneysel – gözlemsel ve panel – havuzlanmış ayrımlarını birlikte kullanabilme.');
+  };
+
+  /* ================= TANIMDAN KAVRAM ================= */
+  const TANIMLAR = [
+    { a: 'Eşanlı denklem modeli', t: 'Aralarında karşılıklı neden – sonuç ilişkisi bulunan iki ya da daha çok değişkenin birden çok denklemle birlikte belirlendiği model', es: 'Tek denklemli regresyon modeli' },
+    { a: 'Tek denklemli regresyon modeli', t: 'Bir bağımlı değişkenin bir ya da daha çok açıklayıcı değişkenle tek bir denklemde açıklandığı model', es: 'Eşanlı denklem modeli' },
+    { a: 'Ekonometri', t: 'İktisat kuramını, matematiği ve istatistiği birleştirerek iktisadi ilişkileri verilerle ölçen ve sınayan bilim dalı', es: 'Matematiksel iktisat' },
+    { a: 'Matematiksel iktisat', t: 'İktisat kuramını matematik diliyle ifade eden, ancak ilişkileri verilerle tahmin etmeyen alan', es: 'Ekonometri' },
+    { a: 'Regresyon analizi', t: 'Bir değişkenin ortalama değerini başka değişkenlerin değerleriyle açıklayan, bağımlı ve açıklayıcı değişken ayrımı yapan analiz', es: 'Korelasyon analizi' },
+    { a: 'Korelasyon analizi', t: 'İki değişken arasındaki doğrusal ilişkinin yönünü ve gücünü, değişkenleri bağımlı ya da bağımsız diye ayırmadan ölçen analiz', es: 'Regresyon analizi' },
+    { a: 'Sahte regresyon', t: 'Aralarında gerçek bir bağ olmayan, ancak ikisi de zamanla yükselen iki serinin regresyonunda yüksek uyum elde edilmesi', es: 'Tam çoklu doğrusallık' },
+    { a: 'Tam çoklu doğrusallık', t: 'Bir açıklayıcı değişkenin diğer açıklayıcıların tam doğrusal birleşimi olarak yazılabilmesi', es: 'Sahte regresyon' },
+    { a: 'Ana kütle regresyon fonksiyonu', t: 'Açıklayıcı değişkenin her değerinde bağımlı değişkenin gerçek ve bilinmeyen koşullu ortalamasını veren fonksiyon', es: 'Örneklem regresyon fonksiyonu' },
+    { a: 'Örneklem regresyon fonksiyonu', t: 'Eldeki veriden tahmin edilen ve her örneklemde farklı çıkabilen regresyon doğrusu', es: 'Ana kütle regresyon fonksiyonu' },
+    { a: 'Tahminci', t: 'Örneklem verisinden bir ana kütle parametresini hesaplamak için kullanılan kural ya da formül', es: 'Parametre' },
+    { a: 'Parametre', t: 'Ana kütleye ait, sabit ama genellikle bilinmeyen büyüklük', es: 'Tahminci' },
+    { a: 'Hata terimi', t: 'Bağımlı değişkeni etkileyen ama modelde yer almayan, gözlenemeyen etkenlerin tümü', es: 'Kalıntı' },
+    { a: 'Kalıntı', t: 'Gözlenen değer ile tahmin edilen değer arasındaki, tahminden sonra hesaplanabilen fark', es: 'Hata terimi' },
+    { a: 'Havuzlanmış yatay kesit', t: 'Birden çok dönemde, her dönem farklı birimlerden toplanan gözlemlerin birleştirilmesi', es: 'Panel veri' },
+    { a: 'Panel veri', t: 'Aynı birimlerin birden çok dönemde yeniden gözlenmesiyle oluşan veri', es: 'Havuzlanmış yatay kesit' }
+  ];
+  G.tanimad = function () {
+    const c = pick(TANIMLAR); const es = TANIMLAR.find(x => x.a === c.es);
+    const diger = shuffle(TANIMLAR.filter(x => x !== c && x !== es)).slice(0, 3);
+    return { konu: 'tanim', kok: `<p class="alinti">${c.t}</p><p>Yukarıda tanımlanan kavram hangisidir?</p>`,
+      secenek: E.opts({ t: c.a, n: 'Doğru.' }, [{ t: es.a, n: `Yakın kavram ama farklı: ${low(es.t)}.`, y: 'Birbirine yakın kavramları karıştırma' }, ...diger.map(x => ({ t: x.a, n: `${x.a}: ${low(x.t)}.`, y: 'Kavram tanımlarını karıştırma' }))]),
+      adim: [{ b: 'Anahtar sözcükler', h: c.t }, { b: 'En yakın kavramla fark', h: `<b>${c.a}</b> ile <b>${es.a}</b> karıştırılır. ${es.a}: ${low(es.t)}.` }, { b: 'Sonuç', h: `<span class="hl">${c.a}</span>` }],
+      olcer: 'Kavramı tanımındaki ayırt edici sözcükten tanıyabilme; yakın kavramdan ayırabilme.' };
+  };
+
+  /* ================= TAHMİNCİNİN ÖZELLİKLERİ ================= */
+  const dagilim = (mu, sd, xmin, xmax) => { const p = []; for (let i = 0; i <= 80; i++) { const x = xmin + (xmax - xmin) * i / 80; p.push([x, Math.exp(-0.5 * ((x - mu) / sd) ** 2) / sd]); } return p; };
+  G.tahmincigorsel = function () {
+    const b = pick([0.5, 0.8, 1.2, 2]); const s = b / 4;
+    const tip = { sd: { mu: b, sd: s * 0.5, ad: 'Sapmasız, küçük varyanslı' }, sb: { mu: b, sd: s * 1.4, ad: 'Sapmasız, büyük varyanslı' }, ad: { mu: b + s * 2, sd: s * 0.5, ad: 'Sapmalı, küçük varyanslı' }, ab: { mu: b - s * 2, sd: s * 1.4, ad: 'Sapmalı, büyük varyanslı' } };
+    const sira = shuffle(Object.keys(tip)); const H = ['A', 'B', 'C', 'D'];
+    const xmin = b - s * 6, xmax = b + s * 6, ymax = 1 / (s * 0.5) * 1.1;
+    const sek = sira.map(k => ({ xmin, xmax, ymin: 0, ymax, gx: s * 2, ySayiYok: true, pts: [], curve: dagilim(tip[k].mu, tip[k].sd, xmin, xmax), vline: b, xlab: 'β̂₁ (1.000 örneklemden)', yukseklik: 170, aria: 'Tahmincinin örneklem dağılımı' }));
+    const sor = pick([['sd', 'sapmasız ve en küçük varyanslı (en etkin)'], ['sb', 'sapmasız ama etkin olmayan'], ['ad', 'sapmalı ama küçük varyanslı'], ['ab', 'hem sapmalı hem büyük varyanslı']]);
+    const di = sira.indexOf(sor[0]);
+    const neden = k => `${H[sira.indexOf(k)]}: ${tip[k].ad.toLocaleLowerCase('tr-TR')} (dağılımın merkezi ${tip[k].mu === b ? 'gerçek değerin üzerinde' : 'gerçek değerden kaymış'}, genişliği ${tip[k].sd < s ? 'dar' : 'geniş'}).`;
+    return { konu: 'tahminci', kok: `<p>Gerçek eğim β₁ = ${f(b)} (dikey çizgi). Dört farklı tahminci 1.000 ayrı örneklemde hesaplanmış ve tahminlerin dağılımları çizilmiştir.</p><div class="ikili">${sira.map((k, i) => `<div><b>${H[i]}</b>${sekil(i)}</div>`).join('')}</div><p>Hangi tahminci <b>${sor[1]}</b> bir tahmincidir?</p>`, sekiller: sek,
+      secenek: E.opts({ t: H[di], n: neden(sor[0]) }, [...sira.filter(k => k !== sor[0]).map(k => ({ t: H[sira.indexOf(k)], n: neden(k), y: 'Sapma ile varyansı karıştırma' })), { t: 'Hiçbiri; tek bir örneklem olmadan karar verilemez.', n: 'Özellikler tek örneklemle değil, tekrarlı örneklemlerdeki dağılımla tanımlanır; grafik tam bunu gösteriyor.', y: 'Sapmasızlığı tek örneklemle düşünme' }]),
+      adim: [{ b: '1. Sapma: merkeze bakın', h: 'Dağılımın tepesi gerçek değerin (dikey çizginin) üzerindeyse tahminci sapmasızdır: E(β̂₁) = β₁.' }, { b: '2. Varyans: genişliğe bakın', h: 'Dar dağılım, tahminlerin gerçek değer çevresinde az dağıldığını gösterir.' }, { b: '3. Sonuç', h: `<span class="hl">${neden(sor[0])}</span><br>Gauss – Markov teoremi: varsayımlar sağlanınca sıradan en küçük kareler, doğrusal ve sapmasız tahminciler içinde en dar dağılıma sahip olandır.` }],
+      olcer: 'Sapmasızlığı ve etkinliği tahmincinin örneklem dağılımından okuyabilme.' };
+  };
+  G.varyans = function () {
+    const tip = Math.random();
+    if (tip < 0.5) {
+      const s2 = pick([4, 9, 16, 25, 36]); const sa = pick([100, 200, 400, 900]); let sb; do { sb = pick([100, 225, 400, 900, 1600]); } while (sb === sa);
+      const va = s2 / sa, vb = s2 / sb; const kesin = va < vb ? 'A' : 'B';
+      return { konu: 'tahminci', kok: `<p>Aynı model iki ayrı örneklemle tahmin ediliyor. Hata teriminin varyansı her ikisinde σ² = ${s2}.</p>${tablo(['Örneklem', 'Σ(X − X̄)²'], [['A', f(sa)], ['B', f(sb)]])}<p>Eğim tahmininin varyansı Var(β̂₁) = σ² / Σ(X − X̄)² ise hangi örneklemde eğim daha kesin tahmin edilir ve bu örneklemdeki varyans kaçtır?</p>`,
+        secenek: E.opts({ t: `${kesin} örneklemi; Var(β̂₁) = ${f(Math.min(va, vb), 4)}`, n: 'Σ(X − X̄)² büyük olan örneklemde varyans küçüktür.' }, [
+          { t: `${kesin === 'A' ? 'B' : 'A'} örneklemi; Var(β̂₁) = ${f(Math.max(va, vb), 4)}`, n: 'Varyansı büyük olan örneklem daha az kesindir.', y: 'Varyans ile kesinliği ters kurma' },
+          { t: `${kesin} örneklemi; Var(β̂₁) = ${f(Math.max(sa, sb) / s2, 4)}`, n: 'Formül ters kurulmuş: σ² payda, Σ(X − X̄)² paydada yer alır.', y: 'Varyans formülünü ters kurma' },
+          { t: `İkisi aynı kesinliktedir; çünkü σ² aynıdır.`, n: 'σ² aynı olsa da açıklayıcı değişkenin yayılımı farklı.', y: 'Açıklayıcının yayılımını görmezden gelme' },
+          { t: `${kesin === 'A' ? 'B' : 'A'} örneklemi; Var(β̂₁) = ${f(Math.min(va, vb), 4)}`, n: 'Varyans doğru ama örneklem yanlış.', y: 'Varyans ile kesinliği ters kurma' }]),
+        adim: [{ b: 'A', h: `<span class="f">${s2} / ${f(sa)} = ${f(va, 4)}</span>` }, { b: 'B', h: `<span class="f">${s2} / ${f(sb)} = ${f(vb, 4)}</span>` }, { b: 'Sezgi', h: 'Açıklayıcı değişken ne kadar yayılmışsa doğrunun eğimi o kadar iyi “sabitlenir”. Birbirine yakın X değerleriyle eğimi kestirmek zordur.' }],
+        olcer: 'Eğim varyansının hata varyansı ve açıklayıcının yayılımıyla nasıl değiştiğini kurabilme.' };
+    }
+    // hata varyansı tahmini
+    const n = pick([12, 22, 27, 32, 42, 52]); const kkt = (n - 2) * pick([1.5, 2, 2.5, 4, 6.25, 9]);
+    const s2 = kkt / (n - 2), s = Math.sqrt(s2);
+    return { konu: 'tahminci', kok: `<p>Bir basit regresyon ${n} gözlemle tahmin edilmiş ve kalıntı kareleri toplamı (KKT) ${f(kkt)} bulunmuştur.</p><p>Hata teriminin varyansının tahmini σ̂² = KKT / (n − 2) ise <b>regresyonun standart hatası</b> (σ̂) kaçtır?</p>`,
+      sayi: [{ e: 'σ̂', c: s, d: 3, tol: 0.005, diag: [{ v: s2, m: 'Bu σ̂²; standart hata için karekök alınır.', y: 'Varyans ile standart sapmayı karıştırma' }, { v: Math.sqrt(kkt / n), m: 'n − 2’ye bölünür: iki parametre (β₀, β₁) tahmin edildiği için iki serbestlik derecesi kaybolur.', y: 'Serbestlik derecesini unutma' }, { v: Math.sqrt(kkt / (n - 1)), m: 'Basit regresyonda n − 2’ye bölünür.', y: 'Serbestlik derecesini unutma' }] }],
+      adim: [{ b: '1. Serbestlik derecesi', h: `İki parametre tahmin edildi: <span class="f">n − 2 = ${n - 2}</span>.` }, { b: '2. Varyans', h: `<span class="f">σ̂² = ${f(kkt)} / ${n - 2} = ${f(s2, 4)}</span>` }, { b: '3. Standart hata', h: `<span class="f">σ̂ = √${f(s2, 4)} = <span class="hl">${f(s, 3)}</span></span>. Gözlemler doğrunun çevresinde ortalama bu kadar sapar (bağımlı değişkenin biriminde).` }],
+      olcer: 'Hata varyansının kalıntılardan ve serbestlik derecesiyle tahmin edildiğini bilme.' };
+  };
+  G.tahminci = function () {
+    const v = Math.random();
+    if (v < 0.3) return G.tahmincigorsel();
+    if (v < 0.55) return G.varyans();
+    return onermeSorusu('tahminci', E.HAVUZ.tahminci, 'Tahmincinin özellikleri', 'Sapmasızlık, tutarlılık ve etkinliği birbirinden ayırabilme; en iyi doğrusal sapmasız tahminciyi bilme.');
+  };
+
+  /* ================= DEĞİŞKEN EKLEMEK VE DÜZELTİLMİŞ R² ================= */
+  G.r2ek = function () {
+    const v = Math.random();
+    const mc = pick(MCTX);
+    if (v < 0.3) {
+      const r1 = pick([0.42, 0.48, 0.55, 0.61, 0.67, 0.73]);
+      const olmaz = rnd(r1 - pick([0.02, 0.04, 0.07]), 2);
+      const olur = [r1, rnd(r1 + 0.01, 2), rnd(r1 + pick([0.05, 0.08]), 2), rnd(r1 + pick([0.15, 0.2]), 2)];
+      return { konu: 'r2ek', kok: `<p>${mc.y} için kurulan bir modelde açıklayıcı değişken ${low(mc.x[0])}; R² = ${fd(r1, 2)}. Modele ${low(mc.x[1])} de eklenip yeniden tahmin ediliyor (aynı gözlemler).</p><p>Yeni modelin R² değeri aşağıdakilerden hangisi <b>olamaz</b>?</p>`,
+        secenek: E.opts({ t: fd(olmaz, 2), n: 'R² değişken eklenince düşemez: yeni değişkenin katsayısı sıfır seçilse eski model elde edilir, sıradan en küçük kareler bundan kötü bir uyum seçmez.' }, olur.map(r => ({ t: fd(r, 2), n: r === r1 ? 'Yeni değişken hiç katkı yapmazsa R² aynı kalır.' : 'R² artabilir; ne kadar arttığı değişkenin katkısına bağlıdır.', y: 'R²’nin değişken eklenince düşebileceğini sanma' }))),
+        adim: [{ b: 'Kural', h: 'Değişken eklemek KKT’yi artıramaz; TKT değişmez. Bu yüzden R² = 1 − KKT / TKT düşmez.' }, { b: 'Neden?', h: 'Sıradan en küçük kareler, yeni katsayıyı sıfır seçerek eski modeli yeniden kurabilirdi. Daha kötüsünü seçmez.' }, { b: 'Sonuç', h: `<span class="hl">${fd(olmaz, 2)}</span> ilk R²’den (${fd(r1, 2)}) küçük olduğu için olamaz. Bu yüzden değişken sayısını cezalandıran düzeltilmiş R² kullanılır.` }],
+        olcer: 'R²’nin değişken eklendiğinde düşmediğini mantığıyla bilme.' };
+    }
+    if (v < 0.65) {
+      const n = pick([25, 31, 41, 61, 101]); const k = pick([2, 3, 4]); const r2 = pick([0.36, 0.48, 0.52, 0.64, 0.75, 0.8]);
+      const ad = 1 - (1 - r2) * (n - 1) / (n - k - 1);
+      return { konu: 'r2ek', kok: `<p>${mc.y} için ${k} açıklayıcı değişkenli bir model ${n} gözlemle tahmin edilmiş ve R² = ${fd(r2, 2)} bulunmuştur.</p><p class="eq">R̄² = 1 − (1 − R²) · (n − 1) / (n − k − 1)</p><p>Düzeltilmiş R² kaçtır?</p>`,
+        sayi: [{ e: 'R̄²', c: ad, d: 4, tol: 0.0006, diag: [{ v: 1 - (1 - r2) * (n - 1) / (n - k), m: 'Payda n − k − 1 olmalı: sabit terim de bir parametredir.', y: 'Serbestlik derecesini yanlış sayma' }, { v: r2 * (n - 1) / (n - k - 1), m: 'Düzeltme (1 − R²) üzerine uygulanır.', y: 'Düzeltilmiş R² formülünü yanlış kurma' }, { v: r2, m: 'Bu düzeltilmemiş R².', y: 'Düzeltilmiş R² formülünü yanlış kurma' }] }],
+        adim: [{ b: '1. Açıklanamayan pay', h: `<span class="f">1 − R² = ${fd(1 - r2, 2)}</span>` }, { b: '2. Düzeltme çarpanı', h: `<span class="f">(n − 1) / (n − k − 1) = ${n - 1} / ${n - k - 1} = ${f((n - 1) / (n - k - 1), 4)}</span>` }, { b: '3. Sonuç', h: `<span class="f">R̄² = 1 − ${fd(1 - r2, 2)} · ${f((n - 1) / (n - k - 1), 4)} = <span class="hl">${f(ad, 4)}</span></span>. R̄² ≤ R²: değişken sayısının bedeli.` }],
+        olcer: 'Düzeltilmiş R²’yi hesaplayıp neden R²’den küçük olduğunu açıklayabilme.' };
+    }
+    if (v < 0.8) {
+      const n = pick([30, 40, 50]); const r1 = pick([0.5, 0.6, 0.7]); const k1 = 2; const k2 = k1 + pick([2, 3]);
+      const artis = pick([0.005, 0.01, 0.06, 0.1]); const r2b = rnd(r1 + artis, 3);
+      const a1 = 1 - (1 - r1) * (n - 1) / (n - k1 - 1), a2 = 1 - (1 - r2b) * (n - 1) / (n - k2 - 1);
+      if (Math.abs(a1 - a2) < 0.003) return G.r2ek();
+      const iyi = a2 > a1 ? 'Model 2' : 'Model 1';
+      return { konu: 'r2ek', kok: `<p>${mc.y} için aynı ${n} gözlemle iki model tahmin edilmiştir.</p>${tablo(['', 'Açıklayıcı sayısı (k)', 'R²'], [['Model 1', k1, fd(r1, 2)], ['Model 2', k2, fd(r2b, 3)]])}<p>Düzeltilmiş R²’ye göre hangisi tercih edilir?</p>`,
+        secenek: E.opts({ t: `${iyi}; düzeltilmiş R² değerleri ${f(a1, 3)} ve ${f(a2, 3)}`, n: a2 > a1 ? 'Eklenen değişkenlerin katkısı serbestlik kaybını karşılıyor.' : 'R² biraz artsa da eklenen değişkenlerin bedeli daha büyük.' }, [
+          { t: `${iyi === 'Model 1' ? 'Model 2' : 'Model 1'}; düzeltilmiş R² değerleri ${f(a1, 3)} ve ${f(a2, 3)}`, n: 'Büyük olan düzeltilmiş R² tercih edilir.', y: 'Düzeltilmiş R² ile karşılaştırmayı ters kurma' },
+          { t: 'Model 2; çünkü R²’si daha yüksektir.', n: 'R² değişken eklenince kendiliğinden artar; karşılaştırmada yanıltıcıdır.', y: 'Değişken sayısı farklı modelleri R² ile karşılaştırma' },
+          { t: 'Karşılaştırılamaz; çünkü açıklayıcı sayıları farklıdır.', n: 'Düzeltilmiş R² tam bu durum için vardır.', y: 'Düzeltilmiş R²’nin amacını bilmeme' },
+          { t: `${iyi}; düzeltilmiş R² değerleri ${f(r1, 3)} ve ${f(r2b, 3)}`, n: 'Bunlar düzeltilmemiş değerler.', y: 'Düzeltilmiş R² formülünü yanlış kurma' }]),
+        adim: [{ b: 'Model 1', h: `<span class="f">1 − ${fd(1 - r1, 2)} · ${n - 1} / ${n - k1 - 1} = ${f(a1, 4)}</span>` }, { b: 'Model 2', h: `<span class="f">1 − ${f(1 - r2b, 3)} · ${n - 1} / ${n - k2 - 1} = ${f(a2, 4)}</span>` }, { b: 'Sonuç', h: `<span class="hl">${iyi}</span>` }],
+        olcer: 'Değişken sayısı farklı modelleri düzeltilmiş R² ile karşılaştırabilme.' };
+    }
+    return onermeSorusu('r2ek', E.HAVUZ.r2ek, 'Değişken eklemek ve düzeltilmiş R²', 'R² ile düzeltilmiş R²’nin değişken eklemeye tepkisini ayırt edebilme.');
+  };
+
+  /* ================= HATA TERİMİNİN İÇERİĞİ ================= */
+  const HC = [
+    { y: 'Günlük uyku süresi', x: 'Haftalık çalışma süresi', b: 'çalışan', f: [['Evde küçük çocuk bulunması', 'hem uykuyu kısaltır hem de çalışma saatlerini etkiler'], ['Kişinin sağlık durumu', 'hem uyku ihtiyacını hem de çalışabileceği saati etkiler']], u: ['kişinin kahve tüketimi', 'yatak odasının ses düzeyi'] },
+    { y: 'Aylık ücret', x: 'Eğitim süresi', b: 'çalışan', f: [['Doğuştan yetenek', 'hem ücreti artırır hem de daha uzun eğitim almayı kolaylaştırır'], ['Ailenin gelir düzeyi', 'hem eğitime erişimi hem de iş bağlantılarını etkiler']], u: ['işe gidiş süresi', 'çalışılan şehrin iklimi'] },
+    { y: 'Sınav notu', x: 'Haftalık ders çalışma süresi', b: 'öğrenci', f: [['Öğrencinin motivasyonu', 'hem notu yükseltir hem de daha çok çalışmaya iter'], ['Önceki dönem başarısı', 'hem bu dönemin notunu hem de çalışma alışkanlığını yansıtır']], u: ['sınav günü hava durumu', 'sınav salonunun sıcaklığı'] },
+    { y: 'Konut fiyatı', x: 'Şehir merkezine uzaklık', b: 'konut', f: [['Semtin gelir düzeyi', 'hem fiyatı etkiler hem de merkeze uzaklıkla birlikte değişir'], ['Binanın yaşı', 'hem fiyatı düşürür hem de merkezdeki eski yapılaşma nedeniyle uzaklıkla ilişkilidir']], u: ['ilanın yayımlandığı gün', 'satıcının pazarlık becerisi'] },
+    { y: 'Doğum ağırlığı', x: 'Annenin günlük içtiği sigara sayısı', b: 'yenidoğan', f: [['Hane geliri', 'hem beslenmeyi ve sağlık hizmetine erişimi etkiler hem de sigara alışkanlığıyla ilişkilidir'], ['Annenin beslenme düzeni', 'hem bebeğin gelişimini etkiler hem de sigara içen annelerde farklı olabilir']], u: ['doğumun gerçekleştiği mevsim', 'bebeğin doğum sırası'] },
+    { y: 'Fona aylık net para girişi', x: 'Fonun son 12 aylık getirisi', b: 'fon', f: [['Fonun reklam harcaması', 'hem para girişini artırır hem de iyi getiri dönemlerinde yükseltilir'], ['Kurucu bankanın şube ağı', 'hem satışı kolaylaştırır hem de büyük kurucuların fonlarının getirisiyle ilişkili olabilir']], u: ['fonun adının uzunluğu', 'izahnamenin sayfa sayısı'] },
+    { y: 'Bireysel kredi faizi', x: 'Kredi notu', b: 'müşteri', f: [['Müşterinin geliri', 'hem bankanın verdiği faizi etkiler hem de kredi notuyla birlikte değişir'], ['Müşterinin bankayla ilişkisi (maaş müşterisi olması)', 'hem indirimli faiz getirir hem de düzenli ödeme nedeniyle kredi notunu yükseltir']], u: ['başvurunun yapıldığı saat', 'müşterinin kullandığı telefon markası'] },
+    { y: 'Mevduat hacmi', x: 'Şube sayısı', b: 'banka', f: [['Bankanın sermaye büyüklüğü', 'hem mevduatı çeker hem de çok şube açmayı mümkün kılar'], ['Bankanın kamu bankası olması', 'hem mevduatçı güvenini artırır hem de geniş şube ağıyla birlikte görülür']], u: ['genel müdürlük binasının kat sayısı', 'bankanın logosunun rengi'] },
+    { y: 'Yıllık trafik kazası sayısı', x: 'Kayıtlı araç sayısı', b: 'il', f: [['İl nüfusu', 'hem kazayı artırır hem de araç sayısıyla birlikte yükselir'], ['Yol ağının uzunluğu', 'hem kaza riskini etkiler hem de çok araçlı illerde daha uzundur']], u: ['ilin denizden yüksekliği', 'ildeki müze sayısı'] },
+    { y: 'Ortalama yaşam süresi', x: 'Kişi başına sağlık harcaması', b: 'ülke', f: [['Kişi başına gelir', 'hem yaşam koşullarını iyileştirir hem de sağlık harcamasını artırır'], ['Eğitim düzeyi', 'hem sağlıklı yaşamı destekler hem de sağlık harcamasıyla birlikte yükselir']], u: ['ülkenin saat dilimi', 'bayrağındaki renk sayısı'] }
+  ];
+  G.hata = function () {
+    const c = pick(HC); const v = Math.random();
+    const mdl = `<p class="eq">${c.y} = β₀ + β₁ · ${low(c.x)} + u</p>`;
+    if (v < 0.4) {
+      const fx = pick(c.f);
+      return { konu: 'hata', kok: `<p>Bir araştırmacı ${c.b} verisiyle şu modeli tahmin ediyor:</p>${mdl}<p>Aşağıdakilerden hangisi bu modelde <b>hata teriminin (u) içinde</b> yer alır?</p>`,
+        secenek: E.opts({ t: fx[0], n: `${c.y} değişkenini etkileyen ama modelde açıkça yer almayan bir etken: u’nun içindedir.` }, shuffle([
+          { t: up(c.x), n: 'Bu açıklayıcı değişkendir; modelde açıkça yer alır.', y: 'Hata terimi ile açıklayıcı değişkeni karıştırma' },
+          { t: up(c.y), n: 'Bu bağımlı değişkendir.', y: 'Hata terimi ile bağımlı değişkeni karıştırma' },
+          { t: 'β₁ katsayısı', n: 'β₁ bir parametredir; bir etken değildir.', y: 'Parametre ile hata terimini karıştırma' },
+          { t: 'Tahminden sonra hesaplanan kalıntılar (û)', n: 'Kalıntı, hata teriminin tahminidir; hata teriminin içeriği değildir.', y: 'Hata terimi ile kalıntıyı karıştırma' },
+          { t: `Tahmin edilen ${low(c.y)} (Ŷ)`, n: 'Ŷ modelin açıklanan kısmıdır.', y: 'Hata terimi ile tahmini karıştırma' }])),
+        adim: [{ b: 'Model iki parçadır', h: `Açıklanan kısım: β₀ + β₁ · ${low(c.x)}. Geri kalan her şey: u.` }, { b: 'Hata teriminde neler var?', h: `${c.f.map(x => x[0]).join(', ')}, ${c.u.join(', ')} gibi modelde olmayan bütün etkenler; ölçüm hataları ve davranıştaki rastlantı.` }, { b: 'Sonuç', h: `<span class="hl">${fx[0]}</span>` }],
+        olcer: 'Modelde açıkça yer almayan etkenlerin hata teriminde toplandığını görebilme.' };
+    }
+    if (v < 0.75) {
+      const fx = pick(c.f);
+      return { konu: 'hata', kok: `<p>Bir araştırmacı ${c.b} verisiyle şu modeli tahmin ediyor:</p>${mdl}<p>Araştırmacı, β̂₁’in <b>sapmalı</b> olabileceğinden endişe ediyor. Aşağıdakilerden hangisi bu endişeyi en iyi gerekçelendirir?</p>`,
+        secenek: E.opts({ t: `${fx[0]} hata terimindedir; ${fx[1]}.`, n: 'Bir etken hem bağımlı değişkeni etkiliyor hem de açıklayıcıyla ilişkiliyse E(u | X) = 0 bozulur ve eğim sapmalı olur.' }, shuffle([
+          { t: `Örneklemde yalnız ${pick([60, 80, 120])} ${c.b} vardır.`, n: 'Küçük örneklem tahmini daha az kesin yapar ama sapma yaratmaz.', y: 'Örneklem büyüklüğünü sapma sanma' },
+          { t: 'Modelin R² değeri 0,25 çıkmıştır.', n: 'Düşük R² sapma kanıtı değildir.', y: 'Düşük R²’yi sapma sanma' },
+          { t: `${up(c.x)} başka bir birimle ölçülseydi katsayı değişirdi.`, n: 'Birim değişimi katsayıyı orantılı değiştirir; sapma yaratmaz.', y: 'Birim değişimini sapma sanma' },
+          { t: `${up(c.y)} gözlemden gözleme çok farklı değerler almaktadır.`, n: 'Bağımlı değişkenin dağılması sapma nedeni değildir.', y: 'Değişkenliği sapma sanma' },
+          { t: `${up(c.u[0])} hata terimindedir ve ${low(c.y)} üzerinde küçük bir etkisi olabilir.`, n: `Bu etkenin ${low(c.x)} ile ilişkili olduğunu düşündüren bir neden yok; ilişkisizse sapma yaratmaz.`, y: 'Her ihmal edilen etkenin sapma yarattığını sanma' }])),
+        adim: [{ b: 'Sapmanın iki koşulu', h: `İhmal edilen etken (1) ${low(c.y)} değişkenini etkilemeli ve (2) ${low(c.x)} ile ilişkili olmalı.` }, { b: 'Bu soruda', h: `${fx[0]}: ${fx[1]}. İki koşul da sağlanıyor.` }, { b: 'Sonuç', h: `<span class="hl">${fx[0]}</span> modele eklenmezse β̂₁ onun etkisinin bir kısmını üstlenir.` }],
+        olcer: 'Hata terimindeki etkenin açıklayıcıyla ilişkisi üzerinden sapmayı gerekçelendirebilme.' };
+    }
+    return onermeSorusu('hata', E.HAVUZ.hata, 'Hata terimi', 'Hata teriminin içeriğini, kalıntıdan farkını ve sapmayla bağını bilme.');
+  };
+
+  /* ================= İKİLİ (KUKLA) AÇIKLAYICI DEĞİŞKEN ================= */
+  const KC = [
+    { y: 'Aylık ücret', yb: 'bin ₺', d: 'Kadın', d1: 'kadın çalışanlar', d0: 'erkek çalışanlar', kod: 'kadınsa 1, erkekse 0', b0: [28, 32, 35], b1: [-2.5, -3, -4], v: 1 },
+    { y: 'Kâr marjı', yb: 'yüzde puan', d: 'Halka açık', d1: 'borsada işlem gören şirketler', d0: 'borsada işlem görmeyen şirketler', kod: 'borsada işlem görüyorsa 1, görmüyorsa 0', b0: [8, 10, 12], b1: [1.5, 2.5, 3], v: 1 },
+    { y: 'Hisse senedinin aylık getirisi', yb: 'yüzde puan', d: 'Kriz ayı', d1: 'kriz ayları', d0: 'olağan aylar', kod: 'kriz ayıysa 1, değilse 0', b0: [1.5, 2, 2.5], b1: [-6, -8, -10], v: 1 },
+    { y: 'Doğum ağırlığı', yb: 'gram', d: 'Sigara', d1: 'sigara içen annelerin bebekleri', d0: 'sigara içmeyen annelerin bebekleri', kod: 'anne sigara içiyorsa 1, içmiyorsa 0', b0: [3300, 3400, 3500], b1: [-150, -200, -250], v: 0 },
+    { y: 'Aylık kira', yb: '₺', d: 'Site', d1: 'site içindeki daireler', d0: 'site dışındaki daireler', kod: 'site içindeyse 1, değilse 0', b0: [15000, 18000, 20000], b1: [3000, 4500, 6000], v: 0 },
+    { y: 'Bireysel kredi faizi', yb: 'yüzde puan', d: 'Maaş müşterisi', d1: 'maaşını bu bankadan alan müşteriler', d0: 'diğer müşteriler', kod: 'maaş müşterisiyse 1, değilse 0', b0: [42, 45, 48], b1: [-3, -4, -5], v: 1 },
+    { y: 'Konut fiyatı', yb: 'bin ₺', d: 'Deniz manzarası', d1: 'deniz manzaralı konutlar', d0: 'manzarasız konutlar', kod: 'deniz manzarası varsa 1, yoksa 0', b0: [4000, 4500, 5000], b1: [800, 1200, 1500], v: 0 },
+    { y: 'Aylık satış', yb: 'bin adet', d: 'Bayram ayı', d1: 'bayram ayları', d0: 'diğer aylar', kod: 'bayram ayıysa 1, değilse 0', b0: [40, 50, 60], b1: [12, 15, 20], v: 0 },
+    { y: 'Fonun yıllık getirisi', yb: 'yüzde puan', d: 'Endeks fonu', d1: 'endeks fonları', d0: 'aktif yönetilen fonlar', kod: 'endeks fonuysa 1, değilse 0', b0: [30, 35, 40], b1: [1, 1.5, -1.5], v: 1 }
+  ];
+  G.kukla = function () {
+    const c = pick(KC); const b0 = pick(c.b0), b1 = pick(c.b1); const w = Math.random();
+    const mik = v => `${f(Math.abs(v), 4)} ${c.yb}`; const yon = b1 < 0 ? 'düşük' : 'yüksek';
+    const eq = `<p class="eq">Tahmini ${low(c.y)} = ${f(b0, 4)} ${sg(b1)} ${f(Math.abs(b1), 4)} · ${c.d}</p><p class="birim">${c.d}: ${c.kod}. ${up(c.y)}: ${c.yb}.</p>`;
+    if (w < 0.4) {
+      const dog = `${up(c.d1)}, ${c.d0} ile karşılaştırıldığında ortalama ${mik(b1)} daha ${yon} ${low(c.y)} değerine sahiptir.`;
+      return { konu: 'kukla', kok: `<p>Aşağıdaki model tahmin edilmiştir:</p>${eq}<p>Eğim katsayısının (${f(b1, 4)}) doğru yorumu hangisidir?</p>`,
+        secenek: E.opts({ t: dog, n: 'Kukla değişkenin katsayısı iki grubun ortalamaları arasındaki farktır; temel grup 0 kodlu gruptur.' }, shuffle([
+          { t: `${up(c.d1)} içindeki her gözlemin ${low(c.y)} değeri, ${c.d0} içindeki her gözlemden istisnasız ${mik(b1)} daha ${yon}dür.`, n: 'Katsayı ortalamalar arasındaki farktır; tek tek gözlemler bu farktan sapar.', y: 'Regresyonu ortalama değil kesin ilişki sanma' },
+          { t: `${up(c.d0)}, ${c.d1} ile karşılaştırıldığında ortalama ${mik(b1)} daha ${yon} ${low(c.y)} değerine sahiptir.`, n: 'Gruplar ters çevrilmiş: 1 kodlu grup temel gruba göre yorumlanır.', y: 'Temel grubu ters alma' },
+          { t: `${up(c.d1)} için ortalama ${low(c.y)} ${mik(b1)} kadardır.`, n: `Bu, 1 kodlu grubun ortalaması değil, farktır. Ortalama ${f(b0 + b1, 4)} ${c.yb}.`, y: 'Fark ile düzeyi karıştırma' },
+          { t: `${up(c.d1)}, ${c.d0} ile karşılaştırıldığında ortalama yüzde ${f(Math.abs(b1), 4)} daha ${yon} ${low(c.y)} değerine sahiptir.`, n: 'Model düzey-düzey; fark bağımlı değişkenin biriminde okunur.', y: 'Düzey ile yüzde yorumunu karıştırma' },
+          { t: `${up(c.d1)}, ${c.d0} ile karşılaştırıldığında ortalama ${mik(b0 + b1)} daha ${yon} ${low(c.y)} değerine sahiptir.`, n: 'Sabit farka eklenmez; fark yalnız eğimdir.', y: 'Farkta sabiti ekleme' }])),
+        adim: [{ b: '1. İki grubu ayrı yazın', h: `<span class="f">${c.d} = 0 → ${f(b0, 4)}</span><br><span class="f">${c.d} = 1 → ${f(b0, 4)} ${sg(b1)} ${f(Math.abs(b1), 4)} = ${f(b0 + b1, 4)}</span>` }, { b: '2. Fark', h: `<span class="f">${f(b0 + b1, 4)} − ${f(b0, 4)} = ${f(b1, 4)}</span>: eğim iki ortalamanın farkıdır.` }, { b: '3. Yorum', h: `<span class="hl">${dog}</span>${c.v ? ' Gözlemsel veride bu fark başka etkenlerden de kaynaklanabilir; nedensel yorum için diğer etkenlerin sabit tutulması gerekir.' : ''}` }],
+        olcer: 'İkili açıklayıcının katsayısını iki grup ortalamasının farkı olarak yorumlayabilme.' };
+    }
+    if (w < 0.65) {
+      const sor1 = Math.random() < 0.5;
+      const c0 = b0, c1 = b0 + b1;
+      return { konu: 'kukla', kok: `<p>Aşağıdaki model tahmin edilmiştir:</p>${eq}<p>Modele göre <b>${sor1 ? c.d1 : c.d0}</b> için ortalama ${low(c.y)} kaçtır?</p>`,
+        sayi: [{ e: `Ortalama ${low(c.y)}, ${c.yb}`, c: sor1 ? c1 : c0, d: 2, tol: 0.01, diag: sor1 ? [{ v: b1, m: 'Eğim fark verir; ortalama için sabite eklenir.', y: 'Fark ile düzeyi karıştırma' }, { v: b0, m: `Bu temel grubun (${c.d0}) ortalaması.`, y: 'Temel grubu ters alma' }, { v: b0 - b1, m: 'İşaret hatası.', y: 'İşaret hatası' }] : [{ v: c1, m: `Bu ${c.d1} için; ${c.d0} kuklanın 0 olduğu gruptur.`, y: 'Temel grubu ters alma' }, { v: b1, m: 'Eğim iki grubun farkıdır.', y: 'Fark ile düzeyi karıştırma' }] }],
+        adim: [{ b: '1. Kodlamaya bakın', h: `${c.d}: ${c.kod}.` }, { b: '2. Yerine koyun', h: `<span class="f">${c.d} = ${sor1 ? 1 : 0} → ${f(b0, 4)}${sor1 ? ` ${sg(b1)} ${f(Math.abs(b1), 4)}` : ''} = <span class="hl">${f(sor1 ? c1 : c0, 4)}</span></span>` }, { b: 'Sezgi', h: 'Sabit, temel grubun (0) ortalamasıdır; eğim, 1 kodlu grubun bu ortalamadan farkıdır.' }],
+        olcer: 'Kukla değişkenli modelden grup ortalamalarını çıkarabilme.' };
+    }
+    // veriden: grup ortalamaları → katsayılar
+    for (let t = 0; t < 200; t++) {
+      const n0 = pick([3, 4]), n1 = pick([3, 4]); const adim = Math.abs(b1) >= 100 ? 50 : Math.abs(b1) >= 10 ? 5 : 1;
+      const g0 = Array.from({ length: n0 }, () => b0 + rint(-3, 3) * adim * (Math.abs(b0) >= 1000 ? 2 : 1)), g1 = Array.from({ length: n1 }, () => b0 + b1 + rint(-3, 3) * adim * (Math.abs(b0) >= 1000 ? 2 : 1));
+      const m0 = mean(g0), m1 = mean(g1); if (Math.abs(m0 * 100 - Math.round(m0 * 100)) > 1e-6 || Math.abs(m1 * 100 - Math.round(m1 * 100)) > 1e-6) continue;
+      if (Math.sign(m1 - m0) !== Math.sign(b1)) continue;
+      const satir = shuffle([...g0.map(y => [0, y]), ...g1.map(y => [1, y])]);
+      const tab = tablo(['Gözlem', c.d, `${up(c.y)} (${c.yb})`], satir.map((r, i) => [i + 1, r[0], f(r[1], 4)]));
+      const ikinci = Math.random() < 0.5;
+      return { konu: 'kukla', kok: `<p>${up(c.d)} kuklası (${c.kod}) ile ${low(c.y)} arasındaki ilişki için küçük bir örneklem:</p>${tab}<p>Bu veriyle <span class="f">${c.y} = β₀ + β₁ · ${c.d} + u</span> modeli sıradan en küçük kareler yöntemiyle tahmin edilirse ${ikinci ? 'β̂₁' : 'β̂₀'} kaç olur?</p>`,
+        sayi: [ikinci ? { e: 'β̂₁', c: m1 - m0, d: 2, tol: 0.01, diag: [{ v: m1, m: 'Bu 1 kodlu grubun ortalaması; eğim farktır.', y: 'Fark ile düzeyi karıştırma' }, { v: m0 - m1, m: 'Fark 1 kodlu gruptan 0 kodlu grubu çıkarır.', y: 'Temel grubu ters alma' }, { v: mean([...g0, ...g1]), m: 'Genel ortalama eğim değildir.', y: 'Fark ile düzeyi karıştırma' }] } : { e: 'β̂₀', c: m0, d: 2, tol: 0.01, diag: [{ v: m1, m: 'Bu 1 kodlu grubun ortalaması; sabit 0 kodlu grubun ortalamasıdır.', y: 'Temel grubu ters alma' }, { v: mean([...g0, ...g1]), m: 'Genel ortalama değil, temel grubun ortalaması.', y: 'Sabiti genel ortalama sanma' }, { v: m1 - m0, m: 'Bu fark, yani eğim.', y: 'Fark ile düzeyi karıştırma' }] }],
+        adim: [{ b: '1. Grupları ayırın', h: `${c.d} = 0: ${g0.map(y => f(y, 4)).join(', ')} → ortalama <span class="f">${f(m0, 4)}</span><br>${c.d} = 1: ${g1.map(y => f(y, 4)).join(', ')} → ortalama <span class="f">${f(m1, 4)}</span>` }, { b: '2. Kural', h: 'Kuklalı basit regresyonda sıradan en küçük kareler: β̂₀ = 0 grubunun ortalaması, β̂₁ = iki grup ortalamasının farkı. (Formülle hesaplasanız da aynı sonuç çıkar.)' }, { b: '3. Sonuç', h: ikinci ? `<span class="f">β̂₁ = ${f(m1, 4)} − ${m0 < 0 ? '(' + f(m0, 4) + ')' : f(m0, 4)} = <span class="hl">${f(m1 - m0, 4)}</span></span>` : `<span class="f">β̂₀ = <span class="hl">${f(m0, 4)}</span></span> (0 grubunun ortalaması)` }],
+        olcer: 'Kukla açıklayıcılı regresyonun grup ortalamalarını karşılaştırdığını veriyle görebilme.' };
+    }
+    return G.kukla();
+  };
+
+  /* ================= TAM ÇOKLU DOĞRUSALLIĞIN SONUCU ================= */
+  G.cokludsonuc = function () {
+    const c = pick([
+      { m: 'Harcama = β₀ + β₁ · Ücret geliri + β₂ · Kira geliri + β₃ · Toplam gelir + u', ek: 'Toplam gelir ≡ Ücret geliri + Kira geliri' },
+      { m: 'Kâr = β₀ + β₁ · Satış geliri + β₂ · Toplam maliyet + β₃ · Brüt kâr + u', ek: 'Brüt kâr ≡ Satış geliri − Toplam maliyet' },
+      { m: 'Satış = β₀ + β₁ · İlkbahar + β₂ · Yaz + β₃ · Sonbahar + β₄ · Kış + u', ek: 'Dört mevsim kuklasının toplamı her gözlemde 1’dir.' },
+      { m: 'Maaş = β₀ + β₁ · Yaş + β₂ · Doğum yılı + u', ek: 'Veriler tek bir yılda toplanmıştır.' }]);
+    return { konu: 'coklud', kok: `<p>Aşağıdaki model sıradan en küçük kareler yöntemiyle tahmin edilmek isteniyor:</p><p class="eq">${c.m}</p><p>${c.ek}</p><p>Bu durumun modelin tahmin edilebilirliği üzerindeki sonucu nedir?</p>`,
+      secenek: E.opts({ t: 'Katsayılar tek biçimde hesaplanamaz; değişkenlerin ayrı etkileri birbirinden ayrılamaz. Yazılımlar tam bağlı değişkenlerden birini modelden atar.', n: 'Tam doğrusal bağda normal denklemlerin sonsuz çözümü vardır.' }, [
+        { t: 'Katsayılar hesaplanır ama sapmalı olur.', n: 'Sorun sapma değil; katsayılar hiç tek biçimde hesaplanamaz.', y: 'Tam bağı sapma sanma' },
+        { t: 'Katsayılar hesaplanır; yalnız standart hataları biraz büyür.', n: 'Bu yüksek ama tam olmayan korelasyonun sonucudur.', y: 'Yüksek korelasyon ile tam bağı karıştırma' },
+        { t: 'R² sıfır çıkar.', n: 'R² ile ilgisi yok; model zaten tek biçimde tahmin edilemez.', y: 'Tam bağın sonucunu bilmeme' },
+        { t: 'Hata teriminin varyansı değişken hâle gelir.', n: 'Değişen varyans başka bir sorundur.', y: 'Varsayımları karıştırma' }]),
+      adim: [{ b: '1. Bağ', h: c.ek }, { b: '2. Sonuç', h: 'Bir değişkeni artırırken diğerlerini sabit tutmak mümkün değil; veri, ayrı etkileri ayırt etmeye yetmez. Katsayıların tek bir çözümü yoktur.' }, { b: '3. Çözüm', h: 'Bağlı değişkenlerden birini (ya da kukla gruplarından birini) modelden çıkarın.' }],
+      olcer: 'Tam çoklu doğrusallığın sonucunu (tahmin edilemezlik) yüksek korelasyonun sonucundan ayırabilme.' };
+  };
+
+  /* ================= KOVARYANS: ÖLÇEK DEĞİŞİMİ ================= */
+  G.kovolcek = function () {
+    const kov = pick([12, 24, 36, 48]) * pick([1, -1]); const r = pick([0.42, 0.55, 0.68, 0.81]) * Math.sign(kov);
+    const c = pick([['Aylık gelir', 'bin ₺', '₺', 1000], ['Kart limiti', 'bin ₺', '₺', 1000], ['Boy', 'metre', 'santimetre', 100], ['Mevduat', 'milyon ₺', 'bin ₺', 1000], ['Merkeze uzaklık', 'kilometre', 'metre', 1000], ['Çalışma süresi', 'saat', 'dakika', 60], ['Doğum ağırlığı', 'kilogram', 'gram', 1000]]);
+    const kk = c[3];
+    return { konu: 'kovkor', kok: `<p>${c[0]} (X, ${c[1]}) ile bir Y değişkeni arasında örneklem kovaryansı ${f(kov)}, korelasyon katsayısı ${fd(r, 2)} bulunmuştur.</p><p>X, ${c[1]} yerine <b>${c[2]}</b> cinsinden ölçülürse (1 ${c[1]} = ${f(kk)} ${c[2]}) yeni kovaryans ve korelasyon ne olur?</p>`,
+      secenek: E.opts({ t: `Kovaryans ${f(kov * kk)}, korelasyon ${fd(r, 2)}`, n: 'Kovaryans X’in birimine bağlıdır ve aynı çarpanla değişir; korelasyon birimsizdir, değişmez.' }, [
+        { t: `Kovaryans ${f(kov)}, korelasyon ${fd(r, 2)}`, n: 'Kovaryans birime bağlıdır; değişir.', y: 'Kovaryansın birime bağlı olduğunu görmeme' },
+        { t: `Kovaryans ${f(kov * kk)}, korelasyon ${fd(Math.max(-1, Math.min(1, r * kk)), 2)}`, n: 'Korelasyon birimsizdir ve −1 ile +1 arasındadır; ölçekle değişmez.', y: 'Korelasyonun birimsiz olduğunu görmeme' },
+        { t: `Kovaryans ${f(kov / kk, 4)}, korelasyon ${fd(r, 2)}`, n: 'Ölçek yönü ters: değerler büyüyor, kovaryans da büyür.', y: 'Ölçek yönünü ters kurma' },
+        { t: `Kovaryans ${f(kov * kk * kk)}, korelasyon ${fd(r, 2)}`, n: 'Yalnız X ölçekleniyor; kovaryans bir kez çarpılır. (Varyans karesiyle değişirdi.)', y: 'Kovaryans ile varyansı karıştırma' }]),
+      adim: [{ b: '1. Kovaryans', h: `Her (X − X̄) değeri ${f(kk)} katına çıkar: <span class="f">Kov = ${f(kov)} · ${f(kk)} = ${f(kov * kk)}</span>` }, { b: '2. Korelasyon', h: 'Pay ve payda (X’in standart sapması) aynı çarpanla büyür; oran değişmez.' }, { b: 'Sonuç', h: `<span class="hl">Kovaryans ${f(kov * kk)}, korelasyon ${fd(r, 2)}</span>` }],
+      olcer: 'Kovaryansın ölçeğe bağlı, korelasyonun ölçekten bağımsız olduğunu kurabilme.' };
+  };
+
   /* ================= kayıt ================= */
   const KONU = {
     veri: 'Veri türleri', kavram: 'Temel kavramlar', tanim: 'Ekonometri, regresyon ve korelasyon', varsayim: 'Basit regresyon varsayımları',
     ols: 'Sıradan en küçük kareler', r2: 'Belirlilik katsayısı (R²)', cikti: 'Model çıktısını okuma', kovkor: 'Kovaryans ve korelasyon',
     hesap: 'Katsayı hesaplama', yorum: 'Katsayı yorumu', tahmin: 'Tahmin ve ters tahmin', birim: 'Ölçü birimi değişimi', grafik: 'Grafikten model okuma',
     kareler: 'Kareler toplamı (AKT, KKT, TKT)', log: 'Logaritmik modeller', coklu: 'Çoklu regresyon', coklud: 'Tam çoklu doğrusallık',
-    ihmal: 'İhmal edilen değişken sapması', dv: 'Değişen varyans', gm: 'Gauss – Markov varsayımları', ilgisiz: 'İlgisiz değişken eklenmesi', dy: 'Doğru – yanlış bloğu'
+    ihmal: 'İhmal edilen değişken sapması', dv: 'Değişen varyans', gm: 'Gauss – Markov varsayımları', ilgisiz: 'İlgisiz değişken eklenmesi', dy: 'Doğru – yanlış bloğu',
+    nitel: 'Nicel – nitel ve deneysel veri', tahminci: 'Tahmincinin özellikleri', r2ek: 'Değişken eklemek ve düzeltilmiş R²', hata: 'Hata terimi', kukla: 'İkili (kukla) açıklayıcı değişken'
   };
   const GEN = {
-    veri: G.veri, kavram: G.kavram, tanim: G.tanim, varsayim: G.varsayim, ols: G.ols, r2: G.r2, cikti: G.cikti, kovkor: G.kovkor,
+    veri: G.veri, kavram: G.kavram, tanim: G.tanim, varsayim: G.varsayim, ols: G.ols, r2: G.r2, cikti: G.cikti, kovkor: () => Math.random() < 0.25 ? G.kovolcek() : G.kovkor(),
     hesap: () => Math.random() < 0.3 ? G.tablooku() : G.hesap(), yorum: G.yorum, tahmin: G.tahmin, birim: G.birim, grafik: G.grafik, kareler: G.kareler,
-    log: G.log, coklu: G.coklu, coklud: G.coklud, ihmal: G.ihmal, dv: G.dv, gm: G.gm, ilgisiz: G.ilgisiz, dy: G.dy
+    log: G.log, coklu: G.coklu, coklud: () => Math.random() < 0.2 ? G.cokludsonuc() : G.coklud(), ihmal: G.ihmal, dv: G.dv, gm: G.gm, ilgisiz: G.ilgisiz, dy: G.dy,
+    nitel: G.nitel, tahminci: G.tahminci, r2ek: G.r2ek, hata: G.hata, kukla: G.kukla
   };
 
   // Sayısal ya da doğru-yanlış soruyu çoktan seçmeliye çevir (final biçimi)

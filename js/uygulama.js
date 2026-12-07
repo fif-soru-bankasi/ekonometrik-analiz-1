@@ -7,10 +7,10 @@
   const HARF = ['A', 'B', 'C', 'D', 'E'];
 
   const MODS = {
-    vize: { ad: 'Vize', aciklama: 'Ara sınav konuları. Sorular açık uçlu, çoktan seçmeli ya da doğru – yanlış biçiminde gelir.', konular: ['veri', 'kavram', 'tanim', 'varsayim', 'ols', 'r2', 'cikti', 'kovkor', 'hesap', 'yorum', 'tahmin', 'birim', 'grafik', 'kareler', 'log', 'dy'] },
-    final: { ad: 'Final', aciklama: 'Final sınavı test olacak: bütün sorular beş seçenekli çoktan seçmeli.', konular: ['log', 'coklu', 'coklud', 'ihmal', 'dv', 'gm', 'ilgisiz', 'varsayim', 'r2', 'cikti', 'kareler', 'yorum', 'birim', 'tahmin', 'grafik', 'ols', 'tanim', 'veri', 'hesap'], test: true },
+    vize: { ad: 'Vize', aciklama: 'Ara sınav konuları. Sorular açık uçlu, çoktan seçmeli ya da doğru – yanlış biçiminde gelir.', konular: ['veri', 'nitel', 'kavram', 'tanim', 'hata', 'varsayim', 'ols', 'tahminci', 'r2', 'cikti', 'kovkor', 'hesap', 'yorum', 'tahmin', 'birim', 'grafik', 'kareler', 'log', 'dy'] },
+    final: { ad: 'Final', aciklama: 'Final sınavı test olacak: bütün sorular beş seçenekli çoktan seçmeli.', konular: ['log', 'coklu', 'coklud', 'ihmal', 'dv', 'gm', 'ilgisiz', 'r2ek', 'kukla', 'tahminci', 'hata', 'nitel', 'varsayim', 'r2', 'cikti', 'kareler', 'yorum', 'birim', 'tahmin', 'grafik', 'ols', 'tanim', 'veri', 'hesap'], test: true },
     but: { ad: 'Bütünleme', aciklama: 'Dönemin bütün konuları, karışık biçimlerde.', konular: Object.keys(K) },
-    deneme: { ad: 'Deneme sınavı', test: true, konular: ['log', 'coklu', 'coklud', 'ihmal', 'dv', 'gm', 'ilgisiz', 'r2', 'cikti', 'kareler', 'yorum', 'birim', 'tahmin', 'grafik', 'ols', 'veri', 'kavram', 'hesap', 'varsayim', 'tanim'] },
+    deneme: { ad: 'Deneme sınavı', test: true, konular: ['log', 'coklu', 'coklud', 'ihmal', 'dv', 'gm', 'ilgisiz', 'r2', 'cikti', 'kareler', 'yorum', 'birim', 'tahmin', 'grafik', 'ols', 'veri', 'kavram', 'hesap', 'varsayim', 'tanim', 'nitel', 'tahminci', 'r2ek', 'hata', 'kukla', 'kovkor'] },
     lab: { ad: 'Laboratuvar' },
     karne: { ad: 'Karnem' }
   };
