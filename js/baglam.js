@@ -85,6 +85,6 @@
     { y: 'Bankanın kredi hacmi', yb: 'milyar ₺', v: [{ ad: 'Mevduat', b: 0.8, u: 'milyar ₺', r: [50, 500, 50] }, { ad: 'Özkaynak', b: 2.5, u: 'milyar ₺', r: [10, 80, 10] }, { ad: 'Şube sayısı', b: 0.15, u: 'şube', r: [50, 900, 50] }], b0: 5, d: 2 },
     { y: 'Aylık enflasyon', yb: 'yüzde puan', v: [{ ad: 'Dolar kurundaki değişme', b: 0.2, u: 'yüzde puan', r: [-2, 10, 1] }, { ad: 'Para arzı büyümesi', b: 0.1, u: 'yüzde puan', r: [0, 8, 1] }, { ad: 'Petrol fiyatındaki değişme', b: 0.03, u: 'yüzde puan', r: [-20, 20, 5] }], b0: 0.8, d: 3 },
     { y: 'Fona aylık net para girişi', yb: 'milyon ₺', v: [{ ad: 'Fonun son 12 aylık getirisi', b: 2.5, u: 'yüzde puan', r: [0, 60, 5] }, { ad: 'Yönetim ücreti', b: -15, u: 'yüzde puan', r: [0.5, 3, 0.5] }, { ad: 'Fonun yaşı', b: 0.6, u: 'yıl', r: [1, 20, 1] }], b0: -10, d: 1 },
-    { y: 'Aylık konut satışı', yb: 'bin adet', v: [{ ad: 'Konut kredisi faizi', b: -2.1, u: 'yüzde puan', r: [10, 50, 5] }, { ad: 'Tüketici güven endeksi', b: 0.9, u: 'endeks puanı', r: [70, 100, 5] }, { ad: 'Yabancıya satış kuralı', b: 4, u: 'kukla (1: serbest, 0: kısıtlı)', r: [0, 1, 1] }], b0: 120, d: 1 }
+    { y: 'Aylık konut satışı', yb: 'bin adet', v: [{ ad: 'Konut kredisi faizi', b: -2.1, u: 'yüzde puan', r: [10, 50, 5] }, { ad: 'Tüketici güven endeksi', b: 0.9, u: 'endeks puanı', r: [70, 100, 5] }, { ad: 'Reel hanehalkı geliri endeksi', b: 0.6, u: 'endeks puanı', r: [90, 130, 5] }], b0: 40, d: 1 }
   ];
 })(window.E);

@@ -754,11 +754,9 @@
       { m: 'Elektrik tüketimi = β₀ + β₁ · Sıcaklık (santigrat) + β₂ · Sıcaklık (fahrenhayt) + u', ek: 'Fahrenhayt = 32 + 1,8 · Santigrat', n: 'Aynı büyüklük iki birimle ölçülmüş: tam doğrusal bağ var.' },
       { m: 'Tasarruf oranı = β₀ + β₁ · Gıda payı + β₂ · Konut payı + β₃ · Diğer harcamalar payı + u', ek: 'Üç pay her hane için toplam yüzde 100’dür.', n: 'Payların toplamı sabit (100): sabit terimle birlikte tam doğrusal bağ oluşur.' },
       { m: 'Kira = β₀ + β₁ · Metrekare + β₂ · Santimetrekare + u', ek: '1 metrekare = 10.000 santimetrekare', n: 'Aynı büyüklük iki birimle ölçülmüş.' },
-      { m: 'Ücret = β₀ + β₁ · Kadın + β₂ · Erkek + β₃ · Eğitim + u', ek: 'Kadın ve Erkek kukla değişkenleri her gözlemde toplam 1’dir.', n: 'Kadın + Erkek = 1 = sabit terimin değişkeni: kukla değişken tuzağı.' },
       { m: 'Kâr = β₀ + β₁ · Satış geliri + β₂ · Toplam maliyet + β₃ · Brüt kâr + u', ek: 'Brüt kâr ≡ Satış geliri − Toplam maliyet', n: 'Brüt kâr diğer iki açıklayıcının farkıdır.' },
       { m: 'Hisse getirisi = β₀ + β₁ · Piyasa getirisi (yüzde) + β₂ · Piyasa getirisi (binde) + u', ek: 'Binde değer = 10 · yüzde değer', n: 'Aynı büyüklük iki ölçekle yazılmış.' },
       { m: 'Fiyat = β₀ + β₁ · Dolar cinsinden maliyet + β₂ · Lira cinsinden maliyet + u', ek: 'Veriler tek bir günde toplanmış; o günün kuru tüm gözlemler için aynıdır.', n: 'Tek kurla çevrildiği için Lira cinsinden maliyet = kur · Dolar cinsinden maliyet: tam doğrusal bağ.' },
-      { m: 'Satış = β₀ + β₁ · İlkbahar + β₂ · Yaz + β₃ · Sonbahar + β₄ · Kış + u', ek: 'Dört mevsim kuklası her gözlemde toplam 1’dir.', n: 'Dört kukla toplamı sabit terimin değişkenine eşit: kukla değişken tuzağı.' },
       { m: 'Not = β₀ + β₁ · Doğru sayısı + β₂ · Yanlış sayısı + β₃ · Boş sayısı + u', ek: 'Sınav 40 sorudur; her öğrenci için Doğru + Yanlış + Boş = 40.', n: 'Üç sayının toplamı sabit: sabit terimle birlikte tam doğrusal bağ.' }
     ];
     const tamOlmayan = [
@@ -770,7 +768,6 @@
       { t: 'Ücret = β₀ + β₁ · Yaş + β₂ · Deneyim + u (yaş ile deneyim arasındaki korelasyon 0,97)', n: 'Korelasyon çok yüksek ama 1 değil: herkes çalışmaya aynı yaşta başlamaz.', y: 'Yüksek korelasyonu tam bağ sanma' },
       { t: 'Getiri = β₀ + β₁ · Piyasa getirisi + β₂ · (Piyasa getirisi)² + u', n: 'Kare doğrusal bir dönüşüm değildir.', y: 'Kare terimi tam çoklu doğrusallık sanma' },
       { t: 'Kredi faizi = β₀ + β₁ · Kredi notu + β₂ · Gelir + u', n: 'İki değişken ilişkili olabilir ama biri diğerinin tam doğrusal fonksiyonu değildir.', y: 'Kavramsal yakınlığı tam bağ sanma' },
-      { t: 'Ücret = β₀ + β₁ · Kadın + β₂ · Eğitim + u (Kadın: kadınsa 1, erkekse 0)', n: 'Tek kukla kullanılmış; erkekler temel gruptur. Tuzak yok.', y: 'Tek kuklayı tuzak sanma' },
       { t: 'Tasarruf = β₀ + β₁ · Gelir + β₂ · Tüketim + u (Tasarruf ≡ Gelir − Tüketim)', n: 'Özdeşlik bağımlı değişkeni içeriyor; açıklayıcılar arasında tam bağ yok. Bu model başka bir nedenle anlamsızdır: sonuç önceden bellidir.', y: 'Bağımlı değişkeni içeren özdeşliği tam çoklu doğrusallık sanma' }
     ];
     const v = Math.random();
@@ -844,7 +841,7 @@
 
   /* ================= DOĞRU / YANLIŞ BLOĞU (karışık) ================= */
   G.dy = function () {
-    const havuzlar = ['r2', 'ols', 'tanim', 'varsayim', 'gm', 'veri2', 'tahminci', 'r2ek', 'hata'];
+    const havuzlar = ['r2', 'ols', 'tanim', 'varsayim', 'gm', 'veri2', 'tahminci', 'hata'];
     const sec = []; const gs = new Set();
     for (let t = 0; t < 200 && sec.length < 6; t++) { const h = pick(havuzlar); const x = pick(E.HAVUZ[h]); const key = h + ':' + x.g; if (gs.has(key)) continue; gs.add(key); sec.push(x); }
     const kd = sec.filter(x => x.d).length; if (kd < 2 || kd > 4) return G.dy();
@@ -1122,7 +1119,6 @@
     const c = pick([
       { m: 'Harcama = β₀ + β₁ · Ücret geliri + β₂ · Kira geliri + β₃ · Toplam gelir + u', ek: 'Toplam gelir ≡ Ücret geliri + Kira geliri' },
       { m: 'Kâr = β₀ + β₁ · Satış geliri + β₂ · Toplam maliyet + β₃ · Brüt kâr + u', ek: 'Brüt kâr ≡ Satış geliri − Toplam maliyet' },
-      { m: 'Satış = β₀ + β₁ · İlkbahar + β₂ · Yaz + β₃ · Sonbahar + β₄ · Kış + u', ek: 'Dört mevsim kuklasının toplamı her gözlemde 1’dir.' },
       { m: 'Maaş = β₀ + β₁ · Yaş + β₂ · Doğum yılı + u', ek: 'Veriler tek bir yılda toplanmıştır.' }]);
     return { konu: 'coklud', kok: `<p>Aşağıdaki model sıradan en küçük kareler yöntemiyle tahmin edilmek isteniyor:</p><p class="eq">${c.m}</p><p>${c.ek}</p><p>Bu durumun modelin tahmin edilebilirliği üzerindeki sonucu nedir?</p>`,
       secenek: E.opts({ t: 'Katsayılar tek biçimde hesaplanamaz; değişkenlerin ayrı etkileri birbirinden ayrılamaz. Yazılımlar tam bağlı değişkenlerden birini modelden atar.', n: 'Tam doğrusal bağda normal denklemlerin sonsuz çözümü vardır.' }, [
@@ -1130,7 +1126,7 @@
         { t: 'Katsayılar hesaplanır; yalnız standart hataları biraz büyür.', n: 'Bu yüksek ama tam olmayan korelasyonun sonucudur.', y: 'Yüksek korelasyon ile tam bağı karıştırma' },
         { t: 'R² sıfır çıkar.', n: 'R² ile ilgisi yok; model zaten tek biçimde tahmin edilemez.', y: 'Tam bağın sonucunu bilmeme' },
         { t: 'Hata teriminin varyansı değişken hâle gelir.', n: 'Değişen varyans başka bir sorundur.', y: 'Varsayımları karıştırma' }]),
-      adim: [{ b: '1. Bağ', h: c.ek }, { b: '2. Sonuç', h: 'Bir değişkeni artırırken diğerlerini sabit tutmak mümkün değil; veri, ayrı etkileri ayırt etmeye yetmez. Katsayıların tek bir çözümü yoktur.' }, { b: '3. Çözüm', h: 'Bağlı değişkenlerden birini (ya da kukla gruplarından birini) modelden çıkarın.' }],
+      adim: [{ b: '1. Bağ', h: c.ek }, { b: '2. Sonuç', h: 'Bir değişkeni artırırken diğerlerini sabit tutmak mümkün değil; veri, ayrı etkileri ayırt etmeye yetmez. Katsayıların tek bir çözümü yoktur.' }, { b: '3. Çözüm', h: 'Bağlı değişkenlerden birini modelden çıkarın.' }],
       olcer: 'Tam çoklu doğrusallığın sonucunu (tahmin edilemezlik) yüksek korelasyonun sonucundan ayırabilme.' };
   };
 

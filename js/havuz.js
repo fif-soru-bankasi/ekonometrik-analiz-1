@@ -23,7 +23,7 @@
       P('r', 1, 'Basit regresyonda R², iki değişken arasındaki korelasyon katsayısının karesine eşittir.', 'Basit regresyonda R² = r².'),
       P('r', 0, 'Basit regresyonda R² = 0,64 ise korelasyon katsayısı kesinlikle +0,8’dir.', 'r = −0,8 de olabilir. İşaret eğimin işaretinden okunur.'),
       P('ekle', 1, 'Modele yeni bir açıklayıcı değişken eklendiğinde R² düşmez.', 'Yeni değişken KKT’yi artıramaz; R² aynı kalır ya da artar.'),
-      P('ekle', 0, 'Modele eklenen yeni değişken bağımlı değişkeni etkilemiyorsa R² düşer.', 'R² düşmez; en kötü durumda aynı kalır. Bu yüzden değişken eklemenin bedelini cezalandıran düzeltilmiş R² kullanılır.'),
+      P('ekle', 0, 'Modele eklenen yeni değişken bağımlı değişkeni etkilemiyorsa R² düşer.', 'R² düşmez; en kötü durumda aynı kalır. Bu yüzden yüksek R² tek başına modelin iyi olduğunu göstermez.'),
       P('neden', 1, 'Yüksek bir R² tek başına nedensellik kanıtı değildir.', 'R² uyumu ölçer; neyin neye yol açtığını söylemez.'),
       P('neden', 0, 'R² yüksekse açıklayıcı değişkenin bağımlı değişkeni etkilediği kanıtlanmış olur.', 'R² uyumu ölçer; nedensellik kanıtı değildir.'),
       P('uyum', 1, 'R², sıradan en küçük kareler doğrusunun gözlemlere ne kadar iyi uyduğunu ölçer.', 'R² uyum iyiliği ölçüsüdür.'),
