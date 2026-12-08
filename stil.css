@@ -295,3 +295,7 @@ table.t tr.boya3 td { background: color-mix(in srgb, var(--arduvaz) 18%, var(--k
 .model-tablo td.iyi { font-weight: 700; }
 .degisken-sec { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 14px; margin: 8px 0; }
 .degisken-sec label { display: flex; gap: 8px; align-items: center; min-height: 36px; font-size: 15px; }
+/* öğrenci çözümü ve haber alıntısı */
+.cozum-ogr { margin: 10px 0 12px; padding: 10px 14px 10px 34px; border: 1px dashed var(--soluk); border-radius: 3px; }
+.cozum-ogr li { margin: 6px 0; line-height: 1.55; }
+blockquote.haber { margin: 10px 0; padding: 10px 16px; border-left: 4px solid var(--kalem); font-family: var(--serif, Georgia, serif); font-size: 1.08em; font-style: italic; }

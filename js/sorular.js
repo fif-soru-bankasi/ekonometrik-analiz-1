@@ -1145,6 +1145,220 @@
       olcer: 'Kovaryansın ölçeğe bağlı, korelasyonun ölçekten bağımsız olduğunu kurabilme.' };
   };
 
+  /* ================= ÇÖZÜMDEKİ HATAYI BUL ================= */
+  // Her şablon hata adımına (h: 0–3, −1: hata yok) göre öğrencinin dört adımını üretir; hatadan sonraki adımlar hatalı değerle tutarlı ilerler.
+  function hataSorusu(konuKok, basliklar, ogrenci, dogruCozum, nedenler, h) {
+    const ad = ogrenci(h);
+    const kok = `${konuKok}<p>Bir öğrencinin çözümü aşağıdadır:</p><ol class="cozum-ogr">${ad.map((s, i) => `<li><b>${basliklar[i]}.</b> ${s}</li>`).join('')}</ol><p>Öğrencinin çözümünde <b>ilk hata</b> hangi adımdadır?</p>`;
+    const sec = basliklar.map((b, i) => ({ t: `${i + 1}. adım (${low(b)})`, n: i === h ? nedenler[i] : (h >= 0 && i > h ? `Bu adımdaki işlem kendi içinde doğru; yanlış sonuç ${h + 1}. adımdan taşınıyor.` : 'Bu adım doğru.'), y: i < h || h < 0 ? 'Doğru adımı hatalı sanma' : 'İlk hatayı değil, sonradan taşınan sonucu görme' }));
+    const yok = { t: 'Hata yok; çözüm baştan sona doğrudur.', n: h < 0 ? 'Doğru: her adım kurala uygun.' : `${h + 1}. adımda hata var: ${nedenler[h]}`, y: 'Hatalı adımı fark etmeme' };
+    const tum = [...sec, yok]; const di = h < 0 ? 4 : h;
+    return { kok, secenek: E.opts({ t: tum[di].t, n: tum[di].n }, tum.filter((_, i) => i !== di)), adim: [...dogruCozum, { b: 'İlk hata', h: h < 0 ? 'Çözümde hata yok.' : `<span class="hl">${h + 1}. adım</span>: ${nedenler[h]}` }] };
+  }
+  G.hatabul = function () {
+    const h = Math.random() < 0.15 ? -1 : rint(0, 3); const t = Math.random();
+    if (t < 0.4) {
+      const c = pick(E.CTX.filter(c => c.xr[1] <= 1000)); const v = veriUret(c, 5, { el: true }); if (!v) return G.hatabul();
+      const m = v.m, o = v.o, n = 5; if (Math.max(...v.ys.map(Math.abs)) > 9999) return G.hatabul();
+      // hatanın görünmez kaldığı uç durumlar: eğim ±1, Σ(Y − Ȳ)² = Σ(X − X̄)², β̂₁X̄ = 0
+      if (Math.abs(Math.abs(o.b1) - 1) < 1e-9 || Math.abs(o.tkt - o.sxx) < 1e-9 || Math.abs(o.b1 * o.mx) < 1e-9) return G.hatabul();
+      const syy = o.tkt;
+      const ogrenci = h => {
+        const my = h === 0 ? sum(v.ys) / (n - 1) : o.my; const pay = sum(v.xs.map((x, i) => (x - o.mx) * (v.ys[i] - my)));
+        const pyd = h === 1 ? syy : o.sxx; const b1 = h === 2 ? pyd / pay : pay / pyd; const b0 = h === 3 ? my + b1 * o.mx : my - b1 * o.mx;
+        return [
+          `<span class="f">X̄ = ${f(sum(v.xs), 4)} / ${n} = ${f(o.mx, 4)}; &nbsp; Ȳ = ${f(sum(v.ys), 4)} / ${h === 0 ? n - 1 : n} = ${f(my, 4)}</span>`,
+          `<span class="f">Σ(X − X̄)(Y − Ȳ) = ${f(pay, 4)}; &nbsp; ${h === 1 ? 'Σ(Y − Ȳ)²' : 'Σ(X − X̄)²'} = ${f(pyd, 4)}</span>`,
+          `<span class="f">β̂₁ = ${h === 2 ? `${f(pyd, 4)} / ${f(pay, 4)}` : `${f(pay, 4)} / ${f(pyd, 4)}`} = ${f(b1, 6)}</span>`,
+          `<span class="f">β̂₀ = Ȳ ${h === 3 ? '+' : '−'} β̂₁ · X̄ = ${f(my, 4)} ${h === 3 ? '+' : '−'} (${f(b1, 6)}) · ${f(o.mx, 4)} = ${f(b0, 4)}</span>`];
+      };
+      const kok = `<p>${up(m.cer.t)} içinden ${n} ${c.birim} seçilmiş ve <span class="f">${m.y} = β₀ + β₁ · ${low(m.x)} + u</span> modeli sıradan en küçük kareler yöntemiyle tahmin edilecektir.</p>${tablo([`${up(m.x)} (X, ${m.ux})`, `${up(m.y)} (Y, ${m.uy})`], v.xs.map((x, i) => [f(x, 4), f(v.ys[i], 4)]))}`;
+      const r = hataSorusu(kok, ['Ortalamalar', 'Kareler ve çarpımlar toplamı', 'Eğim', 'Sabit terim'], ogrenci,
+        [{ b: '1. Ortalamalar', h: `Ortalama, toplamın gözlem sayısına bölümüdür: <span class="f">Ȳ = ${f(sum(v.ys), 4)} / ${n} = ${f(o.my, 4)}</span>` }, { b: '2. Toplamlar', h: `Paydada X’in kendi sapmaları kullanılır: <span class="f">Σ(X − X̄)² = ${f(o.sxx, 4)}</span>` }, { b: '3. Eğim', h: `<span class="f">β̂₁ = Σ(X − X̄)(Y − Ȳ) / Σ(X − X̄)² = ${f(o.sxy, 4)} / ${f(o.sxx, 4)} = ${f(o.b1, 6)}</span>` }, { b: '4. Sabit', h: `<span class="f">β̂₀ = Ȳ − β̂₁X̄ = ${f(o.b0, 4)}</span>; doğru (X̄, Ȳ) noktasından geçer.` }],
+        ['Ortalama alınırken toplam n − 1’e bölünmüş; ortalamada payda n’dir (n − 1, örneklem varyansında kullanılır).', 'Eğimin paydası Σ(X − X̄)² olmalı; öğrenci Y’nin sapmalarının karesini kullanmış.', 'Eğim formülü ters kurulmuş: β̂₁ = Σ(X − X̄)(Y − Ȳ) / Σ(X − X̄)².', 'Sabit terimde işaret hatası: β̂₀ = Ȳ − β̂₁X̄.'], h);
+      return { konu: 'hatabul', ...r, olcer: 'Eğim ve sabit formüllerini adım adım denetleyerek ilk hatayı bulabilme.' };
+    }
+    if (t < 0.7) {
+      const c = pick(E.CTX); const m = model(c); const tkt = rint(40, 900) * pick([1, 10]); const r2 = rnd(pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]) + rint(-4, 4) / 100, 2); const kkt = rnd(tkt * (1 - r2), 2); const akt = rnd(tkt - kkt, 2); const R2 = akt / tkt; const neg1 = m.b1 < 0;
+      const ogrenci = h => {
+        const a = h === 0 ? tkt + kkt : akt; const q = h === 1 ? kkt / tkt : a / tkt; const r = h === 3 ? (neg1 ? Math.sqrt(q) : q) : (neg1 ? -1 : 1) * Math.sqrt(q);
+        return [`<span class="f">AKT = TKT ${h === 0 ? '+' : '−'} KKT = ${f(tkt, 2)} ${h === 0 ? '+' : '−'} ${f(kkt, 2)} = ${f(a, 2)}</span>`,
+          `<span class="f">R² = ${h === 1 ? 'KKT' : 'AKT'} / TKT = ${f(h === 1 ? kkt : a, 2)} / ${f(tkt, 2)} = ${f(q, 4)}</span>`,
+          h === 2 ? `Gözlemlerin yaklaşık yüzde ${f(q * 100, 1)} kadarı tahmin doğrusunun tam üzerindedir.` : `${up(m.y)} değerlerindeki değişkenliğin yaklaşık yüzde ${f(q * 100, 1)} kadarı ${low(m.x)} ile açıklanmaktadır.`,
+          `<span class="f">r = ${h === 3 && !neg1 ? 'R²' : `${neg1 && h !== 3 ? '−' : '+'}√R²`} = ${f(r, 4)}</span>`];
+      };
+      const kok = `<p>${up(m.cer.t)} ile <span class="f">${m.y} = β₀ + β₁ · ${low(m.x)} + u</span> modeli tahmin edilmiş; tahmin edilen eğim ${neg1 ? 'negatif' : 'pozitif'} çıkmıştır. TKT = ${f(tkt, 2)} ve KKT = ${f(kkt, 2)} olarak verilmiştir. AKT, R², R²’nin yorumu ve X ile Y arasındaki korelasyon katsayısı isteniyor.</p>`;
+      const r = hataSorusu(kok, ['Açıklanan kareler toplamı', 'Belirlilik katsayısı', 'Yorum', 'Korelasyon katsayısı'], ogrenci,
+        [{ b: '1. AKT', h: `<span class="f">TKT = AKT + KKT → AKT = ${f(tkt, 2)} − ${f(kkt, 2)} = ${f(akt, 2)}</span>` }, { b: '2. R²', h: `<span class="f">R² = AKT / TKT = ${f(R2, 4)}</span>` }, { b: '3. Yorum', h: `R², bağımlı değişkendeki değişkenliğin açıklanan payıdır; noktaların doğru üzerinde olma oranı değildir.` }, { b: '4. Korelasyon', h: `Basit regresyonda <span class="f">r = ±√R² = ${f((neg1 ? -1 : 1) * Math.sqrt(R2), 4)}</span>; işaret eğimin işaretiyle aynıdır.` }],
+        ['TKT = AKT + KKT olduğundan AKT = TKT − KKT’dir; toplamak AKT’yi TKT’den büyük yapar, bu olanaksızdır.', 'R² = AKT / TKT’dir. KKT / TKT açıklanamayan paydır (1 − R²).', 'R² noktaların doğru üzerinde olma oranı değildir; bağımlı değişkendeki değişkenliğin açıklanan payıdır.', neg1 ? 'Eğim negatif olduğundan korelasyon da negatiftir: r = −√R².' : 'Korelasyon R²’nin kendisi değil, karekökü: r = √R².'], h);
+      return { konu: 'hatabul', ...r, olcer: 'Kareler toplamı, R² ve korelasyon arasındaki bağları adım adım denetleyebilme.' };
+    }
+    const L = pick([
+      { tur: 'logduzey', y: 'Ücret', x: 'Eğitim süresi', xb: 'yıl', b: [0.05, 0.06, 0.07, 0.08, 0.09, 0.11], b0: 1.4 },
+      { tur: 'logduzey', y: 'Konut kredisi hacmi', x: 'Kredi faizi', xb: 'yüzde puan', b: [-0.03, -0.04, -0.05, -0.06], b0: 5.2 },
+      { tur: 'logduzey', y: 'Fon büyüklüğü', x: 'Fonun yaşı', xb: 'yıl', b: [0.07, 0.09, 0.12, 0.14], b0: 2.1 },
+      { tur: 'duzeylog', y: 'Satış (bin adet)', x: 'Reklam harcaması', yb: 'bin adet', b: [4, 6, 8, 12, 15], b0: 20 },
+      { tur: 'duzeylog', y: 'Beklenen yaşam süresi (yıl)', x: 'Kişi başına gelir', yb: 'yıl', b: [4, 5, 6, 7], b0: 42 },
+      { tur: 'duzeylog', y: 'Sınav puanı', x: 'Haftalık çalışma süresi', yb: 'puan', b: [8, 10, 12, 16], b0: 25 },
+      { tur: 'loglog', y: 'Talep edilen miktar', x: 'Fiyat', b: [-0.4, -0.6, -0.8, -1.2], b0: 6 },
+      { tur: 'loglog', y: 'İthalat', x: 'Milli gelir', b: [0.8, 1.2, 1.4, 1.6], b0: 1.5 },
+      { tur: 'loglog', y: 'Elektrik tüketimi', x: 'Hane geliri', b: [0.3, 0.5, 0.7], b0: 3 }]);
+    const b = pick(L.b); const AD = { logduzey: 'log-düzey', duzeylog: 'düzey-log', loglog: 'log-log' };
+    const yan = { logduzey: 'düzey-log', duzeylog: 'log-düzey', loglog: 'log-düzey' };
+    const eq = L.tur === 'logduzey' ? `ln(${L.y}) = ${f(L.b0)} ${sg(b)} ${f(Math.abs(b))} · ${L.x}` : L.tur === 'duzeylog' ? `${L.y} = ${f(L.b0)} ${sg(b)} ${f(Math.abs(b))} · ln(${L.x})` : `ln(${L.y}) = ${f(L.b0)} ${sg(b)} ${f(Math.abs(b))} · ln(${L.x})`;
+    const k = L.tur === 'logduzey' ? pick([2, 3, 4, 5]) : pick([2, 5, 10]);
+    const deg = L.tur === 'logduzey' ? `${k} ${L.xb}` : `yüzde ${k}`;
+    const kural = { logduzey: [`${L.x} 1 ${L.xb} artınca ${low(L.y)} yaklaşık yüzde 100 · β₁ değişir.`, `${L.x} 1 ${L.xb} artınca ${low(L.y)} β₁ birim değişir.`], duzeylog: [`${L.x} yüzde 1 artınca ${low(L.y)} yaklaşık β₁ / 100 ${L.yb} değişir.`, `${L.x} yüzde 1 artınca ${low(L.y)} β₁ ${L.yb} değişir.`], loglog: [`${L.x} yüzde 1 artınca ${low(L.y)} yaklaşık yüzde β₁ değişir (esneklik).`, `${L.x} yüzde 1 artınca ${low(L.y)} yüzde 100 · β₁ değişir.`] }[L.tur];
+    const v1d = { logduzey: 100 * b, duzeylog: b / 100, loglog: b }[L.tur], v1y = { logduzey: b, duzeylog: b, loglog: 100 * b }[L.tur];
+    const bir = (v, kv) => L.tur === 'duzeylog' && !kv ? `${f(Math.abs(v), 4)} ${L.yb}` : `yüzde ${f(Math.abs(v), 4)}`;
+    const ogrenci = h => {
+      const v1 = h === 1 ? v1y : v1d; const tot = h === 2 ? v1 / k : v1 * k; const yon = h === 3 ? (tot < 0 ? 'artar' : 'azalır') : (tot < 0 ? 'azalır' : 'artar');
+      const kv = h === 1 && L.tur === 'duzeylog';
+      return [`Bağımlı değişken ${L.tur === 'duzeylog' ? 'düzeyde' : 'logaritmik'}, açıklayıcı ${L.tur === 'logduzey' ? 'düzeyde' : 'logaritmik'}: ${h === 0 ? yan[L.tur] : AD[L.tur]} model.`,
+        `${kural[h === 1 ? 1 : 0]} Buradan bir birimlik (ya da yüzde 1’lik) etki: ${L.tur === 'duzeylog' && h !== 1 ? `${f(Math.abs(v1), 4)} ${L.yb}` : `yüzde ${f(Math.abs(v1), 4)}`}.`,
+        `${up(deg)} değişim için: <span class="f">${k} × ${f(Math.abs(v1), 4)} = ${f(Math.abs(tot), 4)}</span>`,
+        `Sonuç: ${L.x} ${deg} artınca ${low(L.y)} yaklaşık ${L.tur === 'duzeylog' && h !== 1 ? `${f(Math.abs(tot), 4)} ${L.yb}` : `yüzde ${f(Math.abs(tot), 4)}`} ${yon}.`];
+    };
+    const kok = `<p>Aşağıdaki model tahmin edilmiştir:</p><p class="eq">${eq}</p><p>Soru: ${L.x} ${deg} artarsa ${low(L.y)} yaklaşık ne kadar değişir?</p>`;
+    const sonuc = v1d * k;
+    const r = hataSorusu(kok, ['Model türü', 'Yorum kuralı', 'Ölçekleme', 'Yön'], ogrenci,
+      [{ b: '1. Model türü', h: `Logaritma ${L.tur === 'duzeylog' ? 'yalnız açıklayıcı değişkende' : L.tur === 'logduzey' ? 'yalnız bağımlı değişkende' : 'her iki değişkende'}: <b>${AD[L.tur]}</b> model.` }, { b: '2. Kural', h: kural[0] }, { b: '3. Ölçekleme', h: `<span class="f">${k} × ${f(Math.abs(v1d), 4)} = ${f(Math.abs(sonuc), 4)}</span>` }, { b: '4. Yön', h: `β₁ ${b < 0 ? 'negatif: azalır' : 'pozitif: artar'}. ${L.x} ${deg} artınca ${low(L.y)} yaklaşık ${L.tur === 'duzeylog' ? `${f(Math.abs(sonuc), 4)} ${L.yb}` : `yüzde ${f(Math.abs(sonuc), 4)}`} ${b < 0 ? 'azalır' : 'artar'}.` }],
+      [`Model türü yanlış adlandırılmış: logaritma ${L.tur === 'duzeylog' ? 'açıklayıcı değişkende' : L.tur === 'logduzey' ? 'bağımlı değişkende' : 'iki tarafta'}, bu ${AD[L.tur]} modeldir.`, `Yorum kuralı yanlış. Doğrusu: ${kural[0]}`, `Ölçekleme hatası: ${deg} değişim için bir birimlik etki ${k} ile çarpılmalı, bölünmemeli.`, `Yön hatası: β₁ ${b < 0 ? 'negatif, değişken azalır' : 'pozitif, değişken artar'}.`], h);
+    return { konu: 'hatabul', ...r, olcer: 'Logaritmik modelde tür, kural, ölçek ve yön adımlarını ayrı ayrı denetleyebilme.' };
+  };
+
+  /* ================= HABER BAŞLIĞINI DENETLE ================= */
+  const HABER = [
+    { b: 'Lüks otomobil sahipleri borsaya daha çok yatırım yapıyor: otomobil almak insanı yatırımcı yapıyor', v: 'Bir ankette lüks otomobil sahiplerinin yüzde 46’sının, diğerlerinin yüzde 12’sinin hisse senedi tuttuğu bulunmuş.', tur: 'ortak', d: 'Servet ve gelir hem lüks otomobil sahipliğini hem hisse yatırımını artırır; ilişki bu ortak nedenden kaynaklanıyor olabilir.' },
+    { b: 'Polis sayısı fazla olan ilçelerde suç daha yüksek: polis suçu artırıyor', v: 'Bir ildeki 30 ilçede polis sayısı ile yıllık suç sayısı arasındaki korelasyon 0,74.', tur: 'ters', d: 'Nedensellik büyük olasılıkla ters yönde: suçun yüksek olduğu ilçelere daha çok polis atanır.' },
+    { b: 'Başarılı girişimcilerin çoğu üniversiteyi bırakmış: okulu bırakmak başarı getiriyor', v: 'Bir dergi, en zengin 50 girişimcinin 14’ünün üniversiteyi bitirmediğini yazmış.', tur: 'secilim', d: 'Yalnız başarılı olanlara bakılmış; okulu bırakıp başarısız olan binlerce kişi örneklemde yok. Seçilim yanlılığı.' },
+    { b: 'Fon yöneticileri piyasayı yeniyor: fonların 10 yıllık getirisi endeksin üzerinde', v: 'Hesaplama, bugün hâlâ işlem gören fonlarla yapılmış; dönem içinde kapanan fonlar veride yok.', tur: 'secilim', d: 'Kötü getirili fonlar kapanıp veriden çıkmış; kalanlar zaten iyi olanlar. Hayatta kalma (seçilim) yanlılığı.' },
+    { b: 'Çikolata tüketimi Nobel getiriyor', v: '23 ülkede kişi başına çikolata tüketimi ile milyon kişi başına Nobel ödülü sayısı arasında güçlü bir korelasyon bulunmuş.', tur: 'ortak', d: 'Ülkenin gelir düzeyi hem çikolata tüketimini hem bilim yatırımını artırır; ortak neden.' },
+    { b: 'Faiz artırımı enflasyonu yükseltiyor', v: 'Merkez bankasının faizi yüksek tuttuğu aylarda enflasyonun da yüksek olduğu görülmüş.', tur: 'ters', d: 'Merkez bankası enflasyon yükseldiği için faizi artırır; gözlenen ilişki ters yönlü nedensellikten kaynaklanabilir.' },
+    { b: 'Sağlık harcaması arttıkça insanlar hastalanıyor', v: 'Bireylerin yıllık sağlık harcaması ile yıl içinde geçirdikleri hastalık sayısı arasında pozitif ilişki bulunmuş.', tur: 'ters', d: 'Hastalanan kişi sağlık harcaması yapar; nedensellik ters yönde işliyor.' },
+    { b: 'Yangına ne kadar çok itfaiyeci giderse hasar o kadar büyük oluyor', v: 'Bir yılda 400 yangında olay yerine giden itfaiyeci sayısı ile hasar tutarı arasında güçlü pozitif ilişki bulunmuş.', tur: 'ortak', d: 'Yangının büyüklüğü hem gönderilen itfaiyeci sayısını hem hasarı artırır; ortak neden.' },
+    { b: 'Sınav kursu puanı düşürüyor', v: 'Kursa gidenlerin ortalama puanı gitmeyenlerden 6 puan düşük çıkmış. Kursa gidip gitmemeye öğrenciler kendileri karar vermiş.', tur: 'secilim', d: 'Kursa daha çok zayıf öğrenciler gidiyor olabilir; gruplar baştan farklı. Kendi kendine seçilim.' },
+    { b: 'Kredi kartı kullananlar daha çok harcıyor: kart harcamayı artırıyor', v: 'Kart kullananların aylık harcaması, kullanmayanlardan yüzde 40 yüksek bulunmuş.', tur: 'ortak', d: 'Gelir hem kart sahibi olma olasılığını hem harcamayı artırır; ortak neden.' },
+    { b: 'Cep telefonu sayısı arttıkça konut fiyatları yükseliyor', v: '2000–2024 yıllık verisinde iki seri arasındaki regresyonun R²’si 0,93.', tur: 'trend', d: 'İki seri de zamanla artıyor; yüksek R² ortak trendden geliyor. Zamanın etkisi ayrılmadan ilişki anlamsızdır (sahte regresyon).' },
+    { b: 'İnternet kullanımı kamu borcunu artırıyor', v: 'Bir ülkenin 1995–2024 verisinde internet kullanıcı sayısı ile kamu borcu birlikte artmış (korelasyon 0,89).', tur: 'trend', d: 'İki seri de zamanla büyüyor; ortak trend dışında bir bağ gösterilmemiş. Sahte ilişki.' },
+    { b: 'Finansal okuryazarlık eğitimi emeklilik birikimini artırıyor', v: 'Bir şirkette 1.000 çalışandan 500’ü kurayla eğitime alınmış, 500’ü alınmamış. Bir yıl sonra eğitim alanların emeklilik katkısı yüzde 15 yüksek.', tur: 'deney', d: 'Gruplar kurayla belirlendiği için ortalamada her yönden benzer; fark büyük olasılıkla eğitimin etkisidir.' },
+    { b: 'Komşu karşılaştırmalı fatura elektrik tüketimini azaltıyor', v: 'Hanelerin yarısına kurayla, komşularının tüketimini gösteren fatura gönderilmiş. Bu hanelerin tüketimi öteki yarıya göre yüzde 2 düşmüş.', tur: 'deney', d: 'Kurayla atama yapıldığı için iki grup ortalamada benzer; tüketim farkı büyük olasılıkla mesajın etkisidir.' },
+    { b: 'Temettü dağıtmak hisse oynaklığını düşürüyor', v: 'Temettü dağıtan şirketlerin hisse getirisi oynaklığı, dağıtmayanlardan belirgin biçimde düşük.', tur: 'ortak', d: 'Olgun ve istikrarlı şirketler hem temettü dağıtır hem daha az oynaktır; firmanın olgunluğu ortak neden olabilir.' },
+    { b: 'Kahve içenler daha uzun yaşıyor', v: 'Bir sağlık anketinde günde iki fincan kahve içenlerin ölüm oranı, hiç içmeyenlerden düşük bulunmuş. Ağır hastalığı olan pek çok kişinin doktor önerisiyle kahveyi bıraktığı biliniyor.', tur: 'ters', d: 'Hastalık kahveyi bıraktırıyor olabilir; içmeyenler arasında hastalar fazla. Nedensellik ters yönde işliyor olabilir.' }
+  ];
+  const HABER_YANLIS = [
+    { t: 'Korelasyon güçlü olduğu için nedensellik kanıtlanmıştır.', n: 'Güçlü korelasyon tek başına nedensellik göstermez.', y: 'Korelasyonu nedensellik sanma' },
+    { t: 'Gözlem sayısı yeterince büyük olduğu için ilişki nedenseldir.', n: 'Büyük örneklem rastlantıyı azaltır; ortak neden ya da ters yön sorununu çözmez.', y: 'Örneklem büyüklüğünü nedensellik kanıtı sanma' },
+    { t: 'İlişki istatistiksel olarak anlamlı olduğundan başka bir açıklama düşünmeye gerek yoktur.', n: 'Anlamlılık ilişkinin rastlantı olmadığını söyler, yönünü ve nedenini söylemez.', y: 'Anlamlılığı nedensellik sanma' },
+    { t: 'Veri rastgele seçilmiş bir örneklemden geldiği için ilişki nedenseldir.', n: 'Rastgele örnekleme, sonucun anakütleye genellenmesini sağlar; nedenselliği sağlayan rastgele atamadır.', y: 'Rastgele örneklemeyi rastgele atamayla karıştırma' },
+    { t: 'İki değişken arasındaki ilişki doğrusal olduğu için nedenseldir.', n: 'İlişkinin biçimi nedensellik hakkında bilgi vermez.', y: 'Doğrusallığı nedensellik sanma' }
+  ];
+  const HABER_YANLIS_DENEY = [
+    { t: 'Korelasyon nedensellik değildir; bu yüzden bu çalışmadan hiçbir nedensel sonuç çıkarılamaz.', n: 'Kurayla atama yapılan deneyde ortak neden ve ters yön sorunu ortadan kalkar; nedensel yorum yapılabilir.', y: 'Deneysel veriyi gözlemsel veri gibi değerlendirme' },
+    { t: 'Eğitim almak isteyenler daha istekli olduğu için fark seçilimden kaynaklanır.', n: 'Katılımcılar kendileri seçmedi, kurayla belirlendi; seçilim yanlılığı yok.', y: 'Kura ile kendi seçimini karıştırma' },
+    { t: 'Nedensel yorum için R²’nin 0,9’un üzerinde olması gerekir.', n: 'Nedensellik R²’nin büyüklüğüne değil, tasarıma (kurayla atama) bağlıdır.', y: 'R²’yi nedensellik ölçüsü sanma' },
+    { t: 'Sonuç ancak gruplar arasındaki fark yüzde 50’yi aşsaydı nedensel olurdu.', n: 'Etkinin büyüklüğü nedenselliği belirlemez.', y: 'Etki büyüklüğünü nedensellik sanma' }
+  ];
+  const TUR_AD = { ortak: 'Ortak neden (üçüncü değişken)', ters: 'Ters yönlü nedensellik', secilim: 'Seçilim yanlılığı', trend: 'Ortak trend: sahte ilişki', deney: 'Sorun yok: kurayla atama yapılmış deney' };
+  G.haber = function () {
+    const s = pick(HABER); const kat = Math.random() < 0.4;
+    const kok = `<p>Bir haber sitesinde şu başlık yer alıyor:</p><blockquote class="haber">“${s.b}”</blockquote><p><b>Haberin dayandığı veri:</b> ${s.v}</p>`;
+    if (kat) {
+      const di = TUR_AD[s.tur];
+      return { konu: 'haber', kok: kok + '<p>Başlıktaki nedensel çıkarımla ilgili durum en iyi hangisiyle adlandırılır?</p>',
+        secenek: E.opts({ t: di, n: s.d }, Object.keys(TUR_AD).filter(k => k !== s.tur).map(k => ({ t: TUR_AD[k], n: `Bu durumda sorun ${low(di)} türündendir: ${s.d}`, y: 'Nedensel çıkarımdaki sorunu yanlış adlandırma' }))),
+        adim: [{ b: '1. Veri nasıl toplanmış?', h: s.tur === 'deney' ? 'Gruplar kurayla belirlenmiş: deneysel veri.' : 'Kimse kurayla bir gruba atanmamış: gözlemsel veri.' }, { b: '2. Sonuç', h: `<span class="hl">${di}</span>. ${s.d}` }],
+        olcer: 'Korelasyonun nedensellik sayılamayacağı durumları adlandırabilme.' };
+    }
+    const yanlis = s.tur === 'deney' ? HABER_YANLIS_DENEY : HABER_YANLIS;
+    return { konu: 'haber', kok: kok + '<p>Bu başlıkla ilgili en doğru değerlendirme hangisidir?</p>',
+      secenek: E.opts({ t: s.d, n: 'Doğru.' }, shuffle(yanlis)),
+      adim: [{ b: '1. Veri nasıl toplanmış?', h: s.tur === 'deney' ? 'Katılımcılar kurayla gruplara ayrılmış. Kura, grupları ortalamada her yönden benzer yapar.' : 'Kimse kurayla bir gruba atanmamış; gözlemsel veri. Korelasyon başka nedenlerden doğabilir.' }, { b: '2. Olası açıklamalar', h: 'Ortak neden, ters yönlü nedensellik, seçilim yanlılığı, ortak trend.' }, { b: '3. Sonuç', h: `<span class="hl">${s.d}</span>` }],
+      olcer: 'Gözlemsel veride korelasyonun nedensellik sayılamayacağını gündelik bir örnekte gösterebilme.' };
+  };
+
+  /* ================= KALINTI GRAFİKLERİNİ OKUMA ================= */
+  const KAL_AD = ['Belirgin bir sorun yok', 'Değişen varyans', 'Doğrusal olmayan ilişki (yanlış fonksiyonel biçim)', 'Aykırı gözlem'];
+  const KAL_NEDEN = ['Kalıntılar sıfır çevresinde her yerde benzer genişlikte ve kalıpsız.', 'Kalıntıların yayılımı X boyunca değişiyor (huni biçimi).', 'Kalıntılar sistematik bir eğri çiziyor: bir bölgede hep artı, başka bölgede hep eksi.', 'Bir nokta ötekilerden çok uzakta; geri kalanı düzgün.'];
+  const kalVeri = tip => {
+    const pts = []; const ters = Math.random() < 0.3; const kav = Math.random() < 0.5 ? 1 : -1;
+    for (let i = 0; i < 36; i++) {
+      const x = 1 + Math.random() * 9; const z = (Math.random() + Math.random() + Math.random() - 1.5) * 1.6; let e;
+      if (tip === 1) e = z * (0.08 + 0.5 * (ters ? 10 - x : x)); else if (tip === 2) e = kav * (0.28 * (x - 5.5) ** 2 - 1.9) + z * 0.4; else e = z * 0.9;
+      pts.push([x, Math.max(-4.8, Math.min(4.8, e))]);
+    }
+    if (tip === 3) pts[0] = [rnd(2 + Math.random() * 6, 2), pick([4.6, -4.6])];
+    return pts;
+  };
+  G.kalinti = function () {
+    const sira = shuffle([0, 1, 2, 3]); const H = ['A', 'B', 'C', 'D'];
+    const ctx = pick([['Hane geliri', 'Gıda harcaması'], ['Firma büyüklüğü', 'Kâr'], ['Deneyim', 'Ücret'], ['Kart limiti', 'Kart harcaması'], ['Piyasa getirisi', 'Hisse getirisi'], ['Konut büyüklüğü', 'Kira'], ['Reklam harcaması', 'Satış'], ['Kişi başına gelir', 'Yaşam süresi']]);
+    const sek = sira.map(t => ({ xmin: 0, xmax: 10, ymin: -5, ymax: 5, gx: 2, gy: 2.5, pts: kalVeri(t), line: { b0: 0, b1: 0 }, lineKind: 'sifir', ySayiYok: true, r: 3.5, yukseklik: 200, xlab: 'X', aria: 'Kalıntı grafiği' }));
+    const kutu = `<div class="ikili">${H.map((h, i) => `<div><b>${h}</b>${sekil(i)}</div>`).join('')}</div>`;
+    const giris = `<p>Dört ayrı veri setinde ${low(ctx[1])}, ${low(ctx[0])} ile basit regresyonla açıklanmış; kalıntılar (û) açıklayıcı değişkene karşı çizilmiştir.</p>${kutu}`;
+    const neden = i => `${H[i]}: ${low(KAL_AD[sira[i]])}. ${KAL_NEDEN[sira[i]]}`;
+    const adim = [{ b: '1. Ortalamaya bakın', h: 'Kalıntılar sıfır çizgisi çevresinde dengeli mi, yoksa bir eğri mi çiziyor?' }, { b: '2. Genişliğe bakın', h: 'Sol, orta ve sağda dikey yayılım aynı mı?' }, { b: '3. Tek tek noktalara bakın', h: 'Ötekilerden çok uzak tek bir nokta var mı?' }, { b: '4. Sonuç', h: H.map((_, i) => neden(i)).join('<br>') }];
+    if (Math.random() < 0.55) {
+      const hedef = rint(0, 3); const di = sira.indexOf(hedef);
+      return { konu: 'kalinti', kok: giris + `<p>${['Hangi grafikte kalıntılar <b>belirgin bir sorun göstermiyor</b>?', 'Hangi grafik <b>değişen varyansa</b> işaret eder?', 'Hangi grafik <b>doğrusal olmayan bir ilişkiye</b> (yanlış fonksiyonel biçime) işaret eder?', 'Hangi grafikte <b>aykırı bir gözlem</b> var?'][hedef]}</p>`, sekiller: sek,
+        secenek: E.opts({ t: H[di], n: neden(di) }, [...H.filter((_, i) => i !== di).map(h => ({ t: h, n: neden(H.indexOf(h)), y: 'Kalıntı grafiğini yanlış okuma' })), { t: 'Hiçbiri; kalıntı grafiğinden bu anlaşılamaz.', n: 'Bu durum kalıntı grafiğinden okunur.', y: 'Kalıntı grafiğinin işlevini bilmeme' }]),
+        adim, olcer: 'Kalıntı grafiğinde ortalama, yayılım ve tek nokta kalıplarını birbirinden ayırabilme.' };
+    }
+    const RN4 = ['I', 'II', 'III', 'IV'];
+    const yaz = p => H.map((h, i) => `${h}–${RN4[p[i]]}`).join(', ');
+    const dogru = yaz(sira); const yanlis = new Set();
+    while (yanlis.size < 4) { const p = shuffle([0, 1, 2, 3]); const y = yaz(p); if (y !== dogru) yanlis.add(y); }
+    return { konu: 'kalinti', kok: giris + `<ol class="stmts">${KAL_AD.map((a, i) => `<li><b class="rn">${RN4[i]}.</b>${a}</li>`).join('')}</ol><p>Grafiklerle durumların doğru eşleştirmesi hangisidir?</p>`, sekiller: sek,
+      secenek: E.opts({ t: dogru, n: H.map((_, i) => neden(i)).join(' ') }, [...yanlis].map(t => ({ t, n: 'En az bir grafik yanlış eşleşmiş. ' + H.map((_, i) => neden(i)).join(' '), y: 'Kalıntı grafiğini yanlış okuma' }))),
+      adim, olcer: 'Kalıntı grafiğinde ortalama, yayılım ve tek nokta kalıplarını birbirinden ayırabilme.' };
+  };
+
+  /* ================= ARAŞTIRMA SORUSUNU MODELE ÇEVİRME ================= */
+  const MK = [
+    { x: 'Kredi faizi', xb: 'yüzde puan', y: 'Konut kredisi hacmi', yb: 'milyar ₺', s: -1, xl: false, yl: true, neden: 'Faiz yükselince borçlanma pahalılaşır, kredi talebi düşer.' },
+    { x: 'Eğitim süresi', xb: 'yıl', y: 'Ücret', yb: '₺', s: 1, xl: false, yl: true, neden: 'Eğitim verimliliği ve ücreti artırır.' },
+    { x: 'Fiyat', xb: '₺', y: 'Talep edilen miktar', yb: 'adet', s: -1, xl: true, yl: true, neden: 'Talep yasası: fiyat artınca talep edilen miktar azalır.' },
+    { x: 'Reklam harcaması', xb: 'bin ₺', y: 'Satış', yb: 'adet', s: 1, xl: true, yl: true, neden: 'Reklam ürünü tanıtır, satışı artırır.' },
+    { x: 'Hane geliri', xb: 'bin ₺', y: 'Gıda harcaması', yb: '₺', s: 1, xl: true, yl: true, neden: 'Gelir artınca tüketim harcaması da artar.' },
+    { x: 'Döviz kuru', xb: '₺', y: 'İhracat', yb: 'milyon dolar', s: 1, xl: true, yl: true, neden: 'Kur artınca yurt içi mallar yurt dışında ucuzlar, ihracat artar.' },
+    { x: 'Hava sıcaklığı', xb: '°C', y: 'Doğalgaz tüketimi', yb: 'metreküp', s: -1, xl: false, yl: true, neden: 'Hava ısındıkça ısınma ihtiyacı azalır.' },
+    { x: 'Sigara vergisi', xb: 'yüzde puan', y: 'Sigara satışı', yb: 'milyon paket', s: -1, xl: false, yl: true, neden: 'Vergi fiyatı yükseltir, satışı azaltır.' },
+    { x: 'Kredi notu', xb: 'puan', y: 'Kredi faizi', yb: 'yüzde puan', s: -1, xl: true, yl: false, neden: 'Notu yüksek borçlunun riski düşüktür, daha düşük faiz öder.' },
+    { x: 'Piyasa getirisi', xb: 'yüzde puan', y: 'Hisse getirisi', yb: 'yüzde puan', s: 1, xl: false, yl: false, neden: 'Hisseler piyasayla birlikte hareket eder (pozitif beta).' },
+    { x: 'İşsizlik oranı', xb: 'yüzde puan', y: 'Kredi gecikme oranı', yb: 'yüzde puan', s: 1, xl: false, yl: false, neden: 'İşini kaybedenler borcunu ödemekte zorlanır.' },
+    { x: 'Konut büyüklüğü', xb: 'metrekare', y: 'Kira', yb: '₺', s: 1, xl: true, yl: true, neden: 'Büyük konutun kirası yüksektir.' },
+    { x: 'Çalışan sayısı', xb: 'kişi', y: 'Firma cirosu', yb: 'milyon ₺', s: 1, xl: true, yl: true, neden: 'Daha çok çalışan daha çok üretim demektir.' }
+  ];
+  const BICIM = {
+    dogrusal: { ad: 'doğrusal', eq: (y, x) => `${y} = β₀ + β₁ · ${x} + u`, soru: (c) => `${c.x} 1 ${c.xb} artınca ${low(c.y)} ortalama kaç ${c.yb} değişir?`, kural: 'Her iki taraf düzeyde: β₁, X’teki bir birimlik artışın Y’de yarattığı birim değişimdir.' },
+    logduzey: { ad: 'log-düzey', eq: (y, x) => `ln(${y}) = β₀ + β₁ · ${x} + u`, soru: (c) => `${c.x} 1 ${c.xb} artınca ${low(c.y)} ortalama yüzde kaç değişir?`, kural: 'Soru Y’de yüzde değişim, X’te birim değişim istiyor: yalnız Y’nin logaritması alınır. 100 · β₁ yüzde değişimdir.' },
+    duzeylog: { ad: 'düzey-log', eq: (y, x) => `${y} = β₀ + β₁ · ln(${x}) + u`, soru: (c) => `${c.x} yüzde 1 artınca ${low(c.y)} ortalama kaç ${c.yb} değişir?`, kural: 'Soru X’te yüzde değişim, Y’de birim değişim istiyor: yalnız X’in logaritması alınır. β₁ / 100 birim değişimdir.' },
+    loglog: { ad: 'log-log', eq: (y, x) => `ln(${y}) = β₀ + β₁ · ln(${x}) + u`, soru: (c) => `${c.x} yüzde 1 artınca ${low(c.y)} ortalama yüzde kaç değişir?`, kural: 'Soru iki tarafta da yüzde değişim istiyor: iki değişkenin de logaritması alınır. β₁ esnekliktir.' }
+  };
+  G.modelkur = function () {
+    const c = pick(MK);
+    const uygun = Object.keys(BICIM).filter(k => (c.yl || !['logduzey', 'loglog'].includes(k)) && (c.xl || !['duzeylog', 'loglog'].includes(k)));
+    const bk = pick(uygun); const B = BICIM[bk]; const isa = s => s > 0 ? 'β₁ > 0 beklenir' : 'β₁ < 0 beklenir';
+    if (Math.random() < 0.6) {
+      const sec = (k, s, ters) => `${(ters ? BICIM[k].eq(c.x, low(c.y)) : BICIM[k].eq(c.y, low(c.x)))}; ${isa(s)}`;
+      const dogru = sec(bk, c.s);
+      const yan = [
+        { t: sec(bk, -c.s), n: `Biçim doğru ama işaret yanlış. ${c.neden}`, y: 'Beklenen işareti kurama göre belirleyememe' },
+        { t: sec(bk, c.s, true), n: `Değişkenlerin rolü ters: soru ${low(c.y)} üzerindeki etkiyi soruyor; ${low(c.y)} bağımlı değişkendir.`, y: 'Bağımlı ve açıklayıcı değişkeni karıştırma' },
+        ...shuffle(Object.keys(BICIM).filter(k => k !== bk)).map(k => ({ t: sec(k, c.s), n: `Bu ${BICIM[k].ad} modeldir. ${B.kural}`, y: 'Sorudaki birim ve yüzde ifadesini model biçimine çevirememe' }))];
+      return { konu: 'modelkur', kok: `<p>Bir araştırmacı şu soruyu yanıtlamak istiyor:</p><blockquote class="haber">${B.soru(c)}</blockquote><p>Bu soru için hangi model ve beklenen işaret en uygundur?</p>`,
+        secenek: E.opts({ t: dogru, n: `${B.kural} ${c.neden}` }, yan),
+        adim: [{ b: '1. Bağımlı değişken', h: `Etkisi sorulan değişken: <b>${low(c.y)}</b>. Açıklayıcı: ${low(c.x)}.` }, { b: '2. Biçim', h: B.kural }, { b: '3. Beklenen işaret', h: `${c.neden} Bu yüzden ${isa(c.s)}.` }, { b: '4. Model', h: `<span class="hl">${dogru}</span>` }],
+        olcer: 'Sözel bir araştırma sorusunu bağımlı değişken, biçim ve beklenen işaretle bir modele çevirebilme.' };
+    }
+    const soruTum = Object.keys(BICIM).map(k => ({ k, t: BICIM[k].soru(c) }));
+    const tersSoru = `${c.y} 1 ${c.yb} artınca ${low(c.x)} ortalama kaç ${c.xb} değişir?`;
+    return { konu: 'modelkur', kok: `<p>Bir araştırmacı aşağıdaki modeli tahmin etmiştir:</p><p class="eq">${B.eq(c.y, low(c.x))}</p><p>Bu modelin β₁ katsayısı doğrudan hangi soruyu yanıtlar?</p>`,
+      secenek: E.opts({ t: B.soru(c), n: B.kural }, [...soruTum.filter(s => s.k !== bk).map(s => ({ t: s.t, n: `Bu soru ${BICIM[s.k].ad} modelle yanıtlanır. ${B.kural}`, y: 'Model biçimi ile yüzde ve birim yorumunu eşleştirememe' })), { t: tersSoru, n: `Modelde bağımlı değişken ${low(c.y)}; β₁ ${low(c.x)} değişince ${low(c.y)} üzerindeki etkiyi verir, tersini değil.`, y: 'Bağımlı ve açıklayıcı değişkeni karıştırma' }]),
+      adim: [{ b: '1. Hangi tarafta logaritma var?', h: bk === 'dogrusal' ? 'Hiçbir tarafta: iki değişken de düzeyde.' : bk === 'logduzey' ? 'Yalnız bağımlı değişkende.' : bk === 'duzeylog' ? 'Yalnız açıklayıcı değişkende.' : 'İki tarafta da.' }, { b: '2. Kural', h: B.kural }, { b: '3. Soru', h: `<span class="hl">${B.soru(c)}</span>` }],
+      olcer: 'Model biçiminden katsayının hangi soruyu yanıtladığını çıkarabilme.' };
+  };
+
   /* ================= kayıt ================= */
   const KONU = {
     veri: 'Veri türleri', kavram: 'Temel kavramlar', tanim: 'Ekonometri, regresyon ve korelasyon', varsayim: 'Basit regresyon varsayımları',
@@ -1152,13 +1366,15 @@
     hesap: 'Katsayı hesaplama', yorum: 'Katsayı yorumu', tahmin: 'Tahmin ve ters tahmin', birim: 'Ölçü birimi değişimi', grafik: 'Grafikten model okuma',
     kareler: 'Kareler toplamı (AKT, KKT, TKT)', log: 'Logaritmik modeller', coklu: 'Çoklu regresyon', coklud: 'Tam çoklu doğrusallık',
     ihmal: 'İhmal edilen değişken sapması', dv: 'Değişen varyans', gm: 'Gauss – Markov varsayımları', ilgisiz: 'İlgisiz değişken eklenmesi', dy: 'Doğru – yanlış bloğu',
-    nitel: 'Nicel – nitel ve deneysel veri', tahminci: 'Tahmincinin özellikleri', r2ek: 'Değişken eklemek ve düzeltilmiş R²', hata: 'Hata terimi', kukla: 'İkili (kukla) açıklayıcı değişken'
+    nitel: 'Nicel – nitel ve deneysel veri', tahminci: 'Tahmincinin özellikleri', r2ek: 'Değişken eklemek ve düzeltilmiş R²', hata: 'Hata terimi', kukla: 'İkili (kukla) açıklayıcı değişken',
+    hatabul: 'Çözümdeki hatayı bulma', haber: 'Korelasyon ve nedensellik: haber denetimi', kalinti: 'Kalıntı grafiklerini okuma', modelkur: 'Araştırma sorusunu modele çevirme'
   };
   const GEN = {
     veri: G.veri, kavram: G.kavram, tanim: G.tanim, varsayim: G.varsayim, ols: G.ols, r2: G.r2, cikti: G.cikti, kovkor: () => Math.random() < 0.25 ? G.kovolcek() : G.kovkor(),
     hesap: () => Math.random() < 0.3 ? G.tablooku() : G.hesap(), yorum: G.yorum, tahmin: G.tahmin, birim: G.birim, grafik: G.grafik, kareler: G.kareler,
     log: G.log, coklu: G.coklu, coklud: () => Math.random() < 0.2 ? G.cokludsonuc() : G.coklud(), ihmal: G.ihmal, dv: G.dv, gm: G.gm, ilgisiz: G.ilgisiz, dy: G.dy,
-    nitel: G.nitel, tahminci: G.tahminci, r2ek: G.r2ek, hata: G.hata, kukla: G.kukla
+    nitel: G.nitel, tahminci: G.tahminci, r2ek: G.r2ek, hata: G.hata, kukla: G.kukla,
+    hatabul: G.hatabul, haber: G.haber, kalinti: G.kalinti, modelkur: G.modelkur
   };
 
   // Sayısal ya da doğru-yanlış soruyu çoktan seçmeliye çevir (final biçimi)

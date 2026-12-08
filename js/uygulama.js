@@ -9,10 +9,10 @@
   // Derste henüz işlenmeyen konular: işlenince bu listeden çıkarmak yeterli
   const ISLENMEDI = ['kukla', 'r2ek'];
   const MODS = {
-    vize: { ad: 'Vize', aciklama: 'Ara sınav konuları. Sorular açık uçlu, çoktan seçmeli ya da doğru – yanlış biçiminde gelir.', konular: ['veri', 'nitel', 'kavram', 'tanim', 'hata', 'varsayim', 'ols', 'tahminci', 'r2', 'cikti', 'kovkor', 'hesap', 'yorum', 'tahmin', 'birim', 'grafik', 'kareler', 'log', 'dy'] },
-    final: { ad: 'Final', aciklama: 'Final sınavı test olacak: bütün sorular beş seçenekli çoktan seçmeli.', konular: ['log', 'coklu', 'coklud', 'ihmal', 'dv', 'gm', 'ilgisiz', 'tahminci', 'hata', 'nitel', 'varsayim', 'r2', 'cikti', 'kareler', 'yorum', 'birim', 'tahmin', 'grafik', 'ols', 'tanim', 'veri', 'hesap'], test: true },
+    vize: { ad: 'Vize', aciklama: 'Ara sınav konuları. Sorular açık uçlu, çoktan seçmeli ya da doğru – yanlış biçiminde gelir.', konular: ['veri', 'nitel', 'kavram', 'tanim', 'hata', 'varsayim', 'ols', 'tahminci', 'r2', 'cikti', 'kovkor', 'hesap', 'yorum', 'tahmin', 'birim', 'grafik', 'kareler', 'log', 'dy', 'hatabul', 'haber', 'modelkur'] },
+    final: { ad: 'Final', aciklama: 'Final sınavı test olacak: bütün sorular beş seçenekli çoktan seçmeli.', konular: ['log', 'coklu', 'coklud', 'ihmal', 'dv', 'gm', 'ilgisiz', 'tahminci', 'hata', 'nitel', 'varsayim', 'r2', 'cikti', 'kareler', 'yorum', 'birim', 'tahmin', 'grafik', 'ols', 'tanim', 'veri', 'hesap', 'hatabul', 'haber', 'kalinti', 'modelkur'], test: true },
     but: { ad: 'Bütünleme', aciklama: 'Dönemin bütün konuları, karışık biçimlerde.', konular: Object.keys(K).filter(k => !ISLENMEDI.includes(k)) },
-    deneme: { ad: 'Deneme sınavı', test: true, konular: ['log', 'coklu', 'coklud', 'ihmal', 'dv', 'gm', 'ilgisiz', 'r2', 'cikti', 'kareler', 'yorum', 'birim', 'tahmin', 'grafik', 'ols', 'veri', 'kavram', 'hesap', 'varsayim', 'tanim', 'nitel', 'tahminci', 'hata', 'kovkor'] },
+    deneme: { ad: 'Deneme sınavı', test: true, konular: ['log', 'coklu', 'coklud', 'ihmal', 'dv', 'gm', 'ilgisiz', 'r2', 'cikti', 'kareler', 'yorum', 'birim', 'tahmin', 'grafik', 'ols', 'veri', 'kavram', 'hesap', 'varsayim', 'tanim', 'nitel', 'tahminci', 'hata', 'kovkor', 'hatabul', 'haber', 'kalinti', 'modelkur'] },
     lab: { ad: 'Laboratuvar' },
     karne: { ad: 'Karnem' }
   };
