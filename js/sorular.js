@@ -819,24 +819,148 @@
       olcer: 'Sapmanın yönünü ezber tablodan değil, iki işaretin birlikte nasıl çalıştığından çıkarabilme.' };
   };
 
+  /* ================= KALINTI GRAFİKLERİ AİLESİ ================= */
+  // Bağlamlar: açıklayıcı değişken aralığı (xr), tahmin edilen değer aralığı (yr), kalıntı ölçeği (s); sol: gözlemler sola yığılır (gelir gibi)
+  const KAL_CTX = [
+    { x: 'Hane geliri', xb: 'bin ₺', xr: [5, 90], y: 'Aylık gıda harcaması', yb: '₺', yr: [2000, 9000], s: 350, sol: true },
+    { x: 'Firma büyüklüğü', xb: 'çalışan', xr: [10, 2000], y: 'Yıllık kâr', yb: 'milyon ₺', yr: [2, 60], s: 4, sol: true },
+    { x: 'Deneyim', xb: 'yıl', xr: [0, 40], y: 'Aylık ücret', yb: 'bin ₺', yr: [25, 90], s: 4 },
+    { x: 'Kart limiti', xb: 'bin ₺', xr: [5, 150], y: 'Aylık kart harcaması', yb: 'bin ₺', yr: [2, 40], s: 2.5, sol: true },
+    { x: 'Piyasa getirisi', xb: 'yüzde', xr: [-12, 12], y: 'Hisse getirisi', yb: 'yüzde puan', yr: [-15, 15], s: 2.5 },
+    { x: 'Konut büyüklüğü', xb: 'metrekare', xr: [50, 250], y: 'Aylık kira', yb: '₺', yr: [9000, 40000], s: 2000 },
+    { x: 'Reklam harcaması', xb: 'bin ₺', xr: [0, 500], y: 'Aylık satış', yb: 'bin adet', yr: [20, 90], s: 5 },
+    { x: 'Kişi başına gelir', xb: 'bin dolar', xr: [1, 80], y: 'Beklenen yaşam süresi', yb: 'yıl', yr: [55, 84], s: 2, sol: true },
+    { x: 'Aylık ortalama sıcaklık', xb: '°C', xr: [-5, 35], y: 'Doğalgaz tüketimi', yb: 'milyon metreküp', yr: [150, 1300], s: 70 },
+    { x: 'Şirketin yaşı', xb: 'yıl', xr: [1, 60], y: 'Piyasa değeri', yb: 'milyar ₺', yr: [1, 40], s: 3, sol: true },
+    { x: 'Haftalık çalışma süresi', xb: 'saat', xr: [0, 30], y: 'Sınav puanı', yb: 'puan', yr: [30, 95], s: 7 },
+    { x: 'Mağaza alanı', xb: 'metrekare', xr: [100, 1200], y: 'Aylık ciro', yb: 'milyon ₺', yr: [0.5, 6], s: 0.35 }
+  ];
+  // Kalıntı türleri: kategori 0 sorun yok, 1 değişen varyans, 2 doğrusal olmayan ilişki, 3 aykırı gözlem
+  const KAL_TIP = { iyi: 0, huni: 1, daralan: 1, U: 2, ters: 2, aykiri: 3 };
+  const KAL_AD = ['Belirgin bir sorun yok', 'Değişen varyans', 'Doğrusal olmayan ilişki (yanlış fonksiyonel biçim)', 'Aykırı gözlem'];
+  const KAL_NEDEN = { iyi: 'Kalıntılar sıfır çevresinde her yerde benzer genişlikte ve kalıpsız.', huni: 'Kalıntıların yayılımı sağa doğru genişliyor (huni).', daralan: 'Kalıntıların yayılımı sağa doğru daralıyor (ters huni).', U: 'Kalıntılar U biçiminde: iki uçta artı, ortada eksi.', ters: 'Kalıntılar ters U biçiminde: iki uçta eksi, ortada artı.', aykiri: 'Bir nokta ötekilerden çok uzakta; geri kalanı düzgün.' };
+  const tipSec = kat => pick(Object.keys(KAL_TIP).filter(k => KAL_TIP[k] === kat));
+  // Standart birimde kalıntı kalıbı: p ∈ [0, 1] konum
+  function kalKalip(tip, n, sol) {
+    const ps = [], es = [];
+    for (let i = 0; i < n; i++) {
+      const u = Math.random(); const p = sol && Math.random() < 0.6 ? u * u : u; const z = (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+      let e = z;
+      if (tip === 'huni') e = z * (0.12 + 1.6 * p); else if (tip === 'daralan') e = z * (0.12 + 1.6 * (1 - p));
+      else if (tip === 'U' || tip === 'ters') e = (tip === 'U' ? 1 : -1) * ((p - 0.5) ** 2 * 12 - 1) + 0.3 * z; else if (tip === 'aykiri') e = z * 0.75;
+      ps.push(p); es.push(Math.max(-3.3, Math.min(3.3, e)));
+    }
+    if (tip === 'aykiri') { const j = rint(0, n - 1); ps[j] = 0.1 + 0.8 * Math.random(); es[j] = pick([1, -1]) * (3 + 0.3 * Math.random()); }
+    return { ps, es };
+  }
+  // Bir kalıntı grafiği: mod 'x' (X'e karşı) ya da 'yh' (tahmin edilen değere karşı)
+  function kalSekil(tip, C, o = {}) {
+    const n = o.n || rint(24, 60); const K = o.K || kalKalip(tip, n, C.sol); const mod = o.mod || 'x';
+    const [a, b] = mod === 'x' ? C.xr : C.yr; const pts = K.ps.map((p, i) => [a + (b - a) * p, K.es[i] * C.s]);
+    const gx = E.guzel(a, b, 5); const gs = E.guzel(0, 1.2 * C.s, 1).step; const ym = Math.ceil(3.4 * C.s / gs) * gs;
+    return { xmin: gx.min, xmax: gx.max, gx: gx.step, ymin: -ym, ymax: ym, gy: gs, pts, line: { b0: 0, b1: 0 }, lineKind: 'sifir', r: n > 45 ? 3 : 3.8, yukseklik: o.yuk || 200,
+      xlab: mod === 'x' ? `${C.x} (${C.xb})` : `Tahmin edilen ${low(C.y)} (${C.yb})`, ylab: `Kalıntı (${C.yb})`, ySayiYok: !!o.sayisiz, aria: 'Kalıntı grafiği' };
+  }
+  const H4 = ['A', 'B', 'C', 'D'];
+  const dortlu = () => `<div class="ikili">${H4.map((h, i) => `<div><b>${h}</b>${sekil(i)}</div>`).join('')}</div>`;
+  const KAL_ADIM = [{ b: '1. Ortalamaya bakın', h: 'Kalıntılar sıfır çizgisi çevresinde dengeli mi, yoksa bir eğri mi çiziyor?' }, { b: '2. Genişliğe bakın', h: 'Sol, orta ve sağda dikey yayılım aynı mı?' }, { b: '3. Tek tek noktalara bakın', h: 'Ötekilerden çok uzak tek bir nokta var mı?' }];
+  const SONUC = {
+    0: 'Varsayımlar sağlanıyor görünüyor; katsayılar ve standart hatalar güvenilir kabul edilebilir.',
+    1: 'Katsayılar sapmasız kalır ama standart hatalar, t testleri ve güven aralıkları güvenilmez olur.',
+    2: 'Doğrusal model ilişkinin biçimini yakalayamıyor; tahminler bazı bölgelerde sistematik olarak fazla, bazılarında eksik kalır. Logaritma ya da kare terimi denenmelidir.',
+    3: 'Tek bir gözlem tahmin edilen doğruyu kendine çekebilir; önce bu gözlemin doğru kaydedilip kaydedilmediği incelenmelidir.'
+  };
+  const SONUC_YANLIS = [{ t: 'Kalıntıların ortalaması sıfır olmadığı için sabit terim yanlış hesaplanmıştır.', n: 'Sabit terimli bir modelde sıradan en küçük kareler kalıntılarının ortalaması her zaman sıfırdır; grafik bunu değiştirmez.', y: 'Kalıntı ortalamasının hep sıfır olduğunu bilmeme' },
+    { t: 'R² düşük olduğu için model tamamen işe yaramaz.', n: 'Kalıntı grafiği R²’yi değil, varsayımların sağlanıp sağlanmadığını gösterir.', y: 'Kalıntı grafiğini R² ile karıştırma' }];
+
+  G.kalinti = function () {
+    const v = Math.random();
+    // 1) dört grafik, bir durum sor  2) dörtlü eşleştirme
+    if (v < 0.4) {
+      const tips = shuffle([0, 1, 2, 3]).map(tipSec); const ayni = Math.random() < 0.4; const C0 = pick(KAL_CTX); const Cs = ayni ? tips.map(() => C0) : sample(KAL_CTX, 4); const mod = Math.random() < 0.3 ? 'yh' : 'x';
+      const sek = tips.map((t, i) => kalSekil(t, Cs[i], { mod, yuk: 190, sayisiz: true }));
+      const giris = ayni ? `<p>${C0.y}, ${low(C0.x)} ile dört ayrı örneklemde basit regresyonla açıklanmış; kalıntılar ${mod === 'x' ? low(C0.x) : 'tahmin edilen değerlere'} karşı çizilmiştir.</p>${dortlu()}` : `<p>Dört ayrı basit regresyonun kalıntıları ${mod === 'x' ? 'açıklayıcı değişkene' : 'tahmin edilen değerlere'} karşı çizilmiştir (her grafiğin altında hangi değişken olduğu yazıyor).</p>${dortlu()}`;
+      const neden = i => `${H4[i]}: ${low(KAL_AD[KAL_TIP[tips[i]]])}. ${KAL_NEDEN[tips[i]]}`;
+      const adim = [...KAL_ADIM, { b: '4. Sonuç', h: H4.map((_, i) => neden(i)).join('<br>') }];
+      if (Math.random() < 0.55) {
+        const hedef = rint(0, 3); const di = tips.findIndex(t => KAL_TIP[t] === hedef);
+        const soru = Math.random() < 0.25 && hedef !== 0 ? null : ['Hangi grafikte kalıntılar <b>belirgin bir sorun göstermiyor</b>?', 'Hangi grafik <b>değişen varyansa</b> işaret eder?', 'Hangi grafik <b>doğrusal olmayan bir ilişkiye</b> (yanlış fonksiyonel biçime) işaret eder?', 'Hangi grafikte <b>aykırı bir gözlem</b> var?'][hedef];
+        if (!soru) { // ters soru: hangisi sorunlu DEĞİL
+          const di0 = tips.findIndex(t => KAL_TIP[t] === 0);
+          return { konu: 'kalinti', kok: giris + '<p>Hangi grafikte sıradan en küçük kareler varsayımlarıyla ilgili <b>bir sorun görülmez</b>?</p>', sekiller: sek,
+            secenek: E.opts({ t: H4[di0], n: neden(di0) }, [...H4.filter((_, i) => i !== di0).map((h, j) => ({ t: h, n: neden(H4.indexOf(h)), y: 'Kalıntı grafiğini yanlış okuma' })), { t: 'Hepsinde bir sorun vardır.', n: neden(di0), y: 'Sorunsuz grafiği tanımama' }]), adim, olcer: 'Kalıntı grafiğinde ortalama, yayılım ve tek nokta kalıplarını birbirinden ayırabilme.' };
+        }
+        return { konu: 'kalinti', kok: giris + `<p>${soru}</p>`, sekiller: sek,
+          secenek: E.opts({ t: H4[di], n: neden(di) }, [...H4.filter((_, i) => i !== di).map(h => ({ t: h, n: neden(H4.indexOf(h)), y: 'Kalıntı grafiğini yanlış okuma' })), { t: 'Hiçbiri; bu durum kalıntı grafiğinden anlaşılamaz.', n: 'Bu durum kalıntı grafiğinden okunur.', y: 'Kalıntı grafiğinin işlevini bilmeme' }]),
+          adim, olcer: 'Kalıntı grafiğinde ortalama, yayılım ve tek nokta kalıplarını birbirinden ayırabilme.' };
+      }
+      const RN4 = ['I', 'II', 'III', 'IV']; const kat = tips.map(t => KAL_TIP[t]);
+      const yaz = p => H4.map((h, i) => `${h}–${RN4[p[i]]}`).join(', ');
+      const dogru = yaz(kat); const yanlis = new Set();
+      while (yanlis.size < 4) { const p = shuffle([0, 1, 2, 3]); const y = yaz(p); if (y !== dogru) yanlis.add(y); }
+      return { konu: 'kalinti', kok: giris + `<ol class="stmts">${KAL_AD.map((a, i) => `<li><b class="rn">${RN4[i]}.</b>${a}</li>`).join('')}</ol><p>Grafiklerle durumların doğru eşleştirmesi hangisidir?</p>`, sekiller: sek,
+        secenek: E.opts({ t: dogru, n: H4.map((_, i) => neden(i)).join(' ') }, [...yanlis].map(t => ({ t, n: 'En az bir grafik yanlış eşleşmiş. ' + H4.map((_, i) => neden(i)).join(' '), y: 'Kalıntı grafiğini yanlış okuma' }))),
+        adim, olcer: 'Kalıntı grafiğinde ortalama, yayılım ve tek nokta kalıplarını birbirinden ayırabilme.' };
+    }
+    // 3) saçılım ve doğrudan kalıntı grafiğini bul
+    if (v < 0.65) {
+      const C = pick(KAL_CTX); const tips = shuffle([0, 1, 2, 3]).map(tipSec); const n = rint(28, 50);
+      const K = kalKalip(tips[0], n, C.sol); const hy = (C.yr[1] - C.yr[0]) * 0.1;
+      const pts = K.ps.map((p, i) => [C.xr[0] + (C.xr[1] - C.xr[0]) * p, C.yr[0] + (C.yr[1] - C.yr[0]) * p + K.es[i] * hy]); const o = E.ols(pts);
+      const res = pts.map(([x, y]) => [x, y - o.b0 - o.b1 * x]);
+      const C2 = Object.assign({}, C, { s: hy }); const gx = E.guzel(C.xr[0], C.xr[1], 5);
+      const ax = eksenSac(pts); const sira = shuffle([0, 1, 2, 3]);
+      const resSek = sira.map(j => j === 0 ? Object.assign(kalSekil('iyi', C2, { n, yuk: 170, sayisiz: true }), { pts: res }) : kalSekil(tips[j], C2, { n, yuk: 170, sayisiz: true }));
+      const sac = Object.assign({ xmin: gx.min, xmax: gx.max, gx: gx.step, pts, line: { b0: o.b0, b1: o.b1 }, xlab: `${C.x} (${C.xb})`, ylab: `${C.y} (${C.yb})`, r: 3.5, aria: 'Saçılım ve regresyon doğrusu' }, ax);
+      const di = sira.indexOf(0);
+      return { konu: 'kalinti', kok: `<p>${C.y} ile ${low(C.x)} arasındaki ilişkiye ait gözlemler ve tahmin edilen doğru:</p>${sekil(0)}<p>Bu regresyonun kalıntı grafiği (kalıntı, ${low(C.x)} karşısında) aşağıdakilerden hangisidir?</p><div class="ikili">${H4.map((h, i) => `<div><b>${h}</b>${sekil(i + 1)}</div>`).join('')}</div>`,
+        sekiller: [sac, ...resSek],
+        secenek: E.opts({ t: H4[di], n: `Saçılımda ${low(KAL_AD[KAL_TIP[tips[0]]])} görülüyor: ${KAL_NEDEN[tips[0]]}` }, [...H4.filter((_, i) => i !== di).map(h => { const j = sira[H4.indexOf(h)]; return { t: h, n: `Bu grafik ${low(KAL_AD[KAL_TIP[tips[j]]])} kalıbı taşıyor; saçılımdaki kalıp bu değil.`, y: 'Saçılımı kalıntı grafiğine çevirememe' }; }), { t: 'Hiçbiri; saçılımdan kalıntılar hakkında bir şey söylenemez.', n: 'Kalıntı, her noktanın doğruya olan dikey uzaklığıdır; saçılımda doğrudan görülür.', y: 'Kalıntıyı saçılımda görememe' }]),
+        adim: [{ b: '1. Kalıntı nedir?', h: 'Her noktanın tahmin edilen doğruya dikey uzaklığı: û = Y − Ŷ. Doğrunun üstündeki nokta artı, altındaki eksi kalıntıdır.' }, { b: '2. Saçılımı okuyun', h: KAL_NEDEN[tips[0]] }, { b: '3. Sonuç', h: `Doğru grafik <span class="hl">${H4[di]}</span>.` }],
+        olcer: 'Kalıntıyı saçılımdaki dikey uzaklık olarak görüp kalıntı grafiğine çevirebilme.' };
+    }
+    // 4) tek grafik: sonuç ne?
+    const C = pick(KAL_CTX); const kat = rint(0, 3); const tip = tipSec(kat); const mod = Math.random() < 0.3 ? 'yh' : 'x';
+    return { konu: 'kalinti', kok: `<p>${C.y}, ${low(C.x)} ile basit regresyonla açıklanmış; kalıntılar ${mod === 'x' ? low(C.x) : 'tahmin edilen değerlere'} karşı çizilmiştir:</p>${sekil(0)}<p>Bu grafiğe göre en doğru değerlendirme hangisidir?</p>`, sekiller: [kalSekil(tip, C, { mod })],
+      secenek: E.opts({ t: SONUC[kat], n: KAL_NEDEN[tip] }, [...[0, 1, 2, 3].filter(k => k !== kat).map(k => ({ t: SONUC[k], n: `Grafikte bu durum yok: ${KAL_NEDEN[tip]}`, y: 'Kalıntı grafiğini yanlış okuma' })), ...SONUC_YANLIS]),
+      adim: [...KAL_ADIM, { b: '4. Sonuç', h: `${KAL_NEDEN[tip]} <span class="hl">${SONUC[kat]}</span>` }],
+      olcer: 'Kalıntı grafiğindeki durumun tahmin sonuçlarına etkisini söyleyebilme.' };
+  };
+  function eksenSac(pts) { const ys = pts.map(p => p[1]); const ry = Math.max(...ys) - Math.min(...ys); const g = E.guzel(Math.min(...ys) - ry * 0.15, Math.max(...ys) + ry * 0.15, 5); return { ymin: g.min, ymax: g.max, gy: g.step }; }
+
   /* ================= DEĞİŞEN VARYANS ================= */
   G.dv = function () {
-    const tip = pick(['huni', 'huni', 'ters', 'sabit', 'egri']);
-    const pts = [];
-    for (let i = 0; i < 40; i++) {
-      const x = 1 + Math.random() * 9; const z = (Math.random() + Math.random() + Math.random() - 1.5) * 1.6; let e;
-      if (tip === 'huni') e = z * (0.15 + 0.32 * x); else if (tip === 'ters') e = z * (0.15 + 0.32 * (10 - x)); else if (tip === 'sabit') e = z * 1.4; else e = 0.32 * (x - 5.5) ** 2 - 2.2 + z * 0.5;
-      pts.push([x, Math.max(-5.8, Math.min(5.8, e))]);
+    const v = Math.random(); const C = pick(KAL_CTX); const mod = Math.random() < 0.3 ? 'yh' : 'x';
+    const ac = `${C.y}, ${low(C.x)} ile basit regresyonla açıklanmış; kalıntılar ${mod === 'x' ? low(C.x) : 'tahmin edilen değerlere'} karşı çizilmiştir`;
+    if (v < 0.45) {
+      const tip = pick(['huni', 'huni', 'daralan', 'iyi', 'U', 'ters']); const kat = KAL_TIP[tip];
+      const hepsi = ['Değişen varyans: kalıntıların yayılımı sağa doğru genişliyor.', 'Değişen varyans: kalıntıların yayılımı sağa doğru daralıyor.', 'Belirgin bir sorun yok: kalıntılar sıfır çevresinde her yerde benzer genişlikte dağılıyor.', 'İlişki doğrusal değil: kalıntılar sistematik bir eğri çiziyor.', 'Tam çoklu doğrusallık: açıklayıcı değişkenler birbirine bağlı.'];
+      const neden = ['Yayılım sağa doğru genişliyor.', 'Yayılım sağa doğru daralıyor.', 'Yayılım her yerde benzer ve kalıp yok.', 'Kalıntılarda eğri biçiminde bir kalıp var.', 'Tam çoklu doğrusallık açıklayıcı değişkenler arasındaki bir sorundur; basit regresyonda tek açıklayıcı vardır ve kalıntı grafiğinden okunmaz.'];
+      const di = { huni: 0, daralan: 1, iyi: 2, U: 3, ters: 3 }[tip];
+      return { konu: 'dv', kok: `<p>${ac}:</p>${sekil(0)}<p>Grafik en çok hangi durumu düşündürür?</p>`, sekiller: [kalSekil(tip, C, { mod })],
+        secenek: E.opts({ t: hepsi[di], n: neden[di] }, hepsi.filter((_, i) => i !== di).map(t => ({ t, n: neden[hepsi.indexOf(t)], y: 'Kalıntı grafiğini yanlış okuma' }))),
+        adim: [...KAL_ADIM.slice(0, 2), { b: '3. Sonuç', h: `<span class="hl">${hepsi[di]}</span>` + (kat === 1 ? '<br>Değişen varyans katsayıları sapmalı yapmaz; standart hataları ve testleri güvenilmez kılar.' : '') }],
+        olcer: 'Kalıntı grafiğinde ortalama ile yayılımı ayrı ayrı okuyarak varsayım ihlalini teşhis edebilme.' };
     }
-    const ctx = pick([['Hane geliri (bin ₺)', 'Gıda harcaması kalıntıları'], ['Firma büyüklüğü (çalışan)', 'Kâr kalıntıları'], ['Yaş (yıl)', 'Ücret kalıntıları'], ['Ülkenin gelir düzeyi', 'Enflasyon kalıntıları'], ['Firmanın toplam varlıkları (milyar ₺)', 'Kaldıraç kalıntıları'], ['Kart limiti (bin ₺)', 'Kart harcaması kalıntıları'], ['Şube sayısı', 'Mevduat kalıntıları'], ['Hane büyüklüğü (kişi)', 'Kira harcaması kalıntıları'], ['Kişi başı gelir (bin dolar)', 'Sağlık harcaması kalıntıları']]);
-    const hepsi = ['Değişen varyans: kalıntıların yayılımı açıklayıcı değişken arttıkça genişliyor.', 'Değişen varyans: kalıntıların yayılımı açıklayıcı değişken arttıkça daralıyor.', 'Belirgin bir sorun yok: kalıntılar sıfır çevresinde her yerde benzer genişlikte dağılıyor.', 'İlişki doğrusal değil: kalıntılar sistematik bir eğri çiziyor; model kalıbı yanlış kurulmuş olabilir.', 'Tam çoklu doğrusallık: kalıntılar aynı doğru üzerinde toplanıyor.'];
-    const neden = ['Yayılım sağa doğru genişliyor.', 'Yayılım sağa doğru daralıyor.', 'Yayılım her yerde benzer ve kalıp yok.', 'Kalıntılarda eğri biçiminde bir kalıp var.', 'Tam çoklu doğrusallık açıklayıcı değişkenler arasındaki bir sorundur; kalıntı grafiğinden okunmaz.'];
-    const di = { huni: 0, ters: 1, sabit: 2, egri: 3 }[tip];
-    return { konu: 'dv', kok: `<p>Bir basit regresyonun kalıntıları açıklayıcı değişkene karşı çizilmiştir:</p>${sekil(0)}<p>Grafik en çok hangi durumu düşündürür?</p>`,
-      sekiller: [{ xmin: 0, xmax: 10, ymin: -6, ymax: 6, gx: 2, gy: 2, pts, line: { b0: 0, b1: 0 }, lineKind: 'sifir', xlab: ctx[0], ylab: 'Kalıntı (û)', r: 4 }],
-      secenek: E.opts({ t: hepsi[di], n: neden[di] }, hepsi.filter((_, i) => i !== di).map(t => ({ t, n: neden[hepsi.indexOf(t)], y: 'Kalıntı grafiğini yanlış okuma' }))),
-      adim: [{ b: '1. Ortalamaya bakın', h: 'Kalıntılar sıfır çizgisinin çevresinde dengeli mi, yoksa bir eğri mi çiziyor?' }, { b: '2. Genişliğe bakın', h: 'Sol, orta ve sağ bölgede noktaların dikey yayılımı aynı mı?' }, { b: '3. Sonuç', h: `<span class="hl">${hepsi[di]}</span>` + (di < 2 ? '<br>Değişen varyans katsayıları sapmalı yapmaz; standart hataları ve testleri güvenilmez kılar.' : '') }],
-      olcer: 'Kalıntı grafiğinde ortalama ile yayılımı ayrı ayrı okuyarak varsayım ihlalini teşhis edebilme.' };
+    if (v < 0.75) {
+      const tip = pick(['huni', 'daralan']);
+      return { konu: 'dv', kok: `<p>${ac}:</p>${sekil(0)}<p>Grafikte görülen durum sıradan en küçük kareler sonuçlarını nasıl etkiler?</p>`, sekiller: [kalSekil(tip, C, { mod })],
+        secenek: E.opts({ t: 'Katsayı tahminleri sapmasız kalır; ancak standart hatalar, t testleri ve güven aralıkları güvenilmez olur.', n: 'Değişen varyans sapmasızlık için gereken varsayımları bozmaz; varyans formülünü bozar.' }, [
+          { t: 'Katsayı tahminleri sapmalı olur; standart hatalar ise etkilenmez.', n: 'Tersi doğru: sapma yok, standart hatalar etkilenir.', y: 'Değişen varyansın sonucunu ters bilme' },
+          { t: 'Katsayılar hesaplanamaz; yazılım hata verir.', n: 'Bu tam çoklu doğrusallığın sonucudur.', y: 'Değişen varyansı tam çoklu doğrusallıkla karıştırma' },
+          { t: 'R² negatif çıkar.', n: 'Sabitli modelde R² 0 ile 1 arasındadır; değişen varyans bunu değiştirmez.', y: 'R²’nin sınırlarını bilmeme' },
+          { t: 'Hiçbir etkisi olmaz; yalnız grafik görünüşü değişir.', n: 'Standart hatalar yanlış hesaplanır; testler yanıltıcı olur.', y: 'Değişen varyansın önemini küçümseme' },
+          { t: 'Tahmin edilen doğru kalıntıların geniş olduğu tarafa doğru kayar.', n: 'Yayılımın genişliği doğruyu ortalamada kaydırmaz; katsayılar sapmasız kalır.', y: 'Yayılımı sapmayla karıştırma' }]),
+        adim: [{ b: '1. Teşhis', h: KAL_NEDEN[tip] + ' Bu değişen varyanstır: Var(u | X) sabit değil.' }, { b: '2. Neyi bozar?', h: 'Sapmasızlık için E(u | X) = 0 yeterlidir; varyansın sabitliği gerekmez. Ama standart hata formülü sabit varyansa dayanır.' }, { b: '3. Sonuç', h: '<span class="hl">Katsayılar sapmasız, standart hatalar ve testler güvenilmez.</span>' }],
+        olcer: 'Değişen varyansın sapmayı değil, çıkarsamayı (standart hata ve testleri) bozduğunu bilme.' };
+    }
+    // hangi grafik değişen varyans GÖSTERMEZ (dördünden üçü huni/daralan)
+    const tips = shuffle(['iyi', pick(['huni', 'daralan']), pick(['huni', 'daralan']), pick(['huni', 'daralan'])]); const di = tips.indexOf('iyi');
+    const sek = tips.map(t => kalSekil(t, C, { mod, yuk: 190, sayisiz: true }));
+    return { konu: 'dv', kok: `<p>${C.y}, ${low(C.x)} ile dört ayrı örneklemde basit regresyonla açıklanmış; kalıntılar ${mod === 'x' ? low(C.x) : 'tahmin edilen değerlere'} karşı çizilmiştir.</p>${dortlu()}<p>Hangi örneklemde sabit varyans varsayımı <b>sağlanıyor</b> görünür?</p>`, sekiller: sek,
+      secenek: E.opts({ t: H4[di], n: `${H4[di]}: ${KAL_NEDEN.iyi}` }, [...H4.filter((_, i) => i !== di).map(h => ({ t: h, n: `${h}: ${KAL_NEDEN[tips[H4.indexOf(h)]]}`, y: 'Değişen varyansı tanımama' })), { t: 'Hiçbirinde; kalıntıların hepsi sıfırdan farklı.', n: 'Kalıntıların sıfırdan farklı olması normaldir; önemli olan yayılımın her yerde benzer olması.', y: 'Kalıntının sıfır olması gerektiğini sanma' }]),
+      adim: [{ b: '1. Her grafikte genişliği karşılaştırın', h: tips.map((t, i) => `${H4[i]}: ${KAL_NEDEN[t]}`).join('<br>') }, { b: '2. Sonuç', h: `<span class="hl">${H4[di]}</span>` }],
+      olcer: 'Sabit varyansı değişen varyanstan grafikte ayırabilme.' };
   };
 
   /* ================= DOĞRU / YANLIŞ BLOĞU (karışık) ================= */
@@ -1244,7 +1368,17 @@
     { b: 'Finansal okuryazarlık eğitimi emeklilik birikimini artırıyor', v: 'Bir şirkette 1.000 çalışandan 500’ü kurayla eğitime alınmış, 500’ü alınmamış. Bir yıl sonra eğitim alanların emeklilik katkısı yüzde 15 yüksek.', tur: 'deney', d: 'Gruplar kurayla belirlendiği için ortalamada her yönden benzer; fark büyük olasılıkla eğitimin etkisidir.' },
     { b: 'Komşu karşılaştırmalı fatura elektrik tüketimini azaltıyor', v: 'Hanelerin yarısına kurayla, komşularının tüketimini gösteren fatura gönderilmiş. Bu hanelerin tüketimi öteki yarıya göre yüzde 2 düşmüş.', tur: 'deney', d: 'Kurayla atama yapıldığı için iki grup ortalamada benzer; tüketim farkı büyük olasılıkla mesajın etkisidir.' },
     { b: 'Temettü dağıtmak hisse oynaklığını düşürüyor', v: 'Temettü dağıtan şirketlerin hisse getirisi oynaklığı, dağıtmayanlardan belirgin biçimde düşük.', tur: 'ortak', d: 'Olgun ve istikrarlı şirketler hem temettü dağıtır hem daha az oynaktır; firmanın olgunluğu ortak neden olabilir.' },
-    { b: 'Kahve içenler daha uzun yaşıyor', v: 'Bir sağlık anketinde günde iki fincan kahve içenlerin ölüm oranı, hiç içmeyenlerden düşük bulunmuş. Ağır hastalığı olan pek çok kişinin doktor önerisiyle kahveyi bıraktığı biliniyor.', tur: 'ters', d: 'Hastalık kahveyi bıraktırıyor olabilir; içmeyenler arasında hastalar fazla. Nedensellik ters yönde işliyor olabilir.' }
+    { b: 'Kahve içenler daha uzun yaşıyor', v: 'Bir sağlık anketinde günde iki fincan kahve içenlerin ölüm oranı, hiç içmeyenlerden düşük bulunmuş. Ağır hastalığı olan pek çok kişinin doktor önerisiyle kahveyi bıraktığı biliniyor.', tur: 'ters', d: 'Hastalık kahveyi bıraktırıyor olabilir; içmeyenler arasında hastalar fazla. Nedensellik ters yönde işliyor olabilir.' },
+    { b: 'Evde çok kitap olan çocukların notları yüksek: kitap almak notları artırıyor', v: 'Bir ankette evinde 100’den fazla kitap bulunan öğrencilerin not ortalaması ötekilerden 12 puan yüksek bulunmuş.', tur: 'ortak', d: 'Ailenin eğitim düzeyi ve geliri hem evdeki kitap sayısını hem çocuğun başarısını etkiler; ortak neden.' },
+    { b: 'Yabancı dil bilen çalışanlar daha çok kazanıyor: dil kursu maaşı artırıyor', v: 'Bir maaş anketinde en az bir yabancı dil bilenlerin ortalama ücreti yüzde 35 yüksek çıkmış.', tur: 'ortak', d: 'Eğitim düzeyi ve ailenin olanakları hem dil öğrenmeyi hem yüksek ücreti getirir; ortak neden.' },
+    { b: 'Dondurma satışı arttıkça boğulma vakaları artıyor', v: 'Bir sahil ilinde aylık dondurma satışı ile boğulma vakası sayısı arasında güçlü pozitif ilişki bulunmuş.', tur: 'ortak', d: 'Sıcak hava hem dondurma satışını hem denize girenlerin sayısını artırır; ortak neden.' },
+    { b: 'Uyku ilacı kullananlar daha sık hastaneye yatıyor', v: 'Bir sağlık veri tabanında uyku ilacı reçetesi olanların yıllık hastaneye yatış oranı iki kat yüksek bulunmuş.', tur: 'ters', d: 'Sağlık sorunu olanlar uyku ilacı kullanmaya daha yatkın; hastalık ilaç kullanımını getiriyor olabilir.' },
+    { b: 'Kripto paraya yatırım yapanlar daha zengin: kripto insanları zengin ediyor', v: 'Bir ankette kripto para tutanların ortalama serveti tutmayanlardan yüksek bulunmuş.', tur: 'ters', d: 'Serveti yüksek olanlar riskli yatırımlara daha kolay girer; servet yatırımı belirliyor olabilir.' },
+    { b: 'Halka arz şirketleri yavaşlatıyor', v: 'Halka arz olan şirketlerin satış büyümesi, halka arzdan sonraki üç yılda öncesine göre düşük bulunmuş.', tur: 'secilim', d: 'Şirketler halka arz zamanını kendileri seçer ve genellikle en parlak dönemlerinde arz olur; sonraki yavaşlama bu seçimden kaynaklanabilir.' },
+    { b: 'Spor salonu üyeliği kilo verdiriyor', v: 'Spor salonu üyelerinin vücut kitle endeksi üye olmayanlardan düşük bulunmuş. Üyeliğe herkes kendi karar veriyor.', tur: 'secilim', d: 'Sağlığına zaten dikkat edenler üye olmayı seçiyor; gruplar baştan farklı. Kendi kendine seçilim.' },
+    { b: 'Mikrokredi yeni işletme kuruluşunu artırıyor', v: '100 köyden kurayla seçilen 50’sinde mikrokredi programı başlatılmış. İki yıl sonra bu köylerde yeni işletme sayısı ötekilerden yüzde 20 fazla.', tur: 'deney', d: 'Köyler kurayla seçildiği için iki grup ortalamada benzer; fark büyük olasılıkla programın etkisidir.' },
+    { b: 'Üniversite mezunu sayısı arttıkça obezite artıyor', v: 'Bir ülkenin 1990–2024 verisinde üniversite mezunu sayısı ile obezite oranı birlikte artmış (R² = 0,91).', tur: 'trend', d: 'İki seri de zamanla artıyor; yüksek R² ortak trendden geliyor. Sahte ilişki.' },
+    { b: 'Kurayla belirlenen çalışanlara verilen esnek mesai verimliliği artırdı', v: 'Bir çağrı merkezinde 400 çalışandan 200’üne kurayla evden çalışma hakkı verilmiş; bu grubun günlük çağrı sayısı yüzde 9 yüksek çıkmış.', tur: 'deney', d: 'Hak kurayla verildiği için gruplar ortalamada benzer; verimlilik farkı büyük olasılıkla evden çalışmanın etkisidir.' }
   ];
   const HABER_YANLIS = [
     { t: 'Korelasyon güçlü olduğu için nedensellik kanıtlanmıştır.', n: 'Güçlü korelasyon tek başına nedensellik göstermez.', y: 'Korelasyonu nedensellik sanma' },
@@ -1262,55 +1396,20 @@
   const TUR_AD = { ortak: 'Ortak neden (üçüncü değişken)', ters: 'Ters yönlü nedensellik', secilim: 'Seçilim yanlılığı', trend: 'Ortak trend: sahte ilişki', deney: 'Sorun yok: kurayla atama yapılmış deney' };
   G.haber = function () {
     const s = pick(HABER); const kat = Math.random() < 0.4;
-    const kok = `<p>Bir haber sitesinde şu başlık yer alıyor:</p><blockquote class="haber">“${s.b}”</blockquote><p><b>Haberin dayandığı veri:</b> ${s.v}</p>`;
+    const cer = pick(['Bir haber sitesinde şu başlık yer alıyor', 'Bir şirket sunumunda şu cümle geçiyor', 'Sosyal medyada çok paylaşılan bir gönderi şöyle diyor', 'Bir öğrenci dönem ödevinde şu sonuca varıyor', 'Bir köşe yazarı şunu yazıyor']);
+    const kok = `<p>${cer}:</p><blockquote class="haber">“${s.b}”</blockquote><p><b>Dayandığı veri:</b> ${s.v}</p>`;
     if (kat) {
       const di = TUR_AD[s.tur];
-      return { konu: 'haber', kok: kok + '<p>Başlıktaki nedensel çıkarımla ilgili durum en iyi hangisiyle adlandırılır?</p>',
+      return { konu: 'haber', kok: kok + '<p>Buradaki nedensel çıkarımla ilgili durum en iyi hangisiyle adlandırılır?</p>',
         secenek: E.opts({ t: di, n: s.d }, Object.keys(TUR_AD).filter(k => k !== s.tur).map(k => ({ t: TUR_AD[k], n: `Bu durumda sorun ${low(di)} türündendir: ${s.d}`, y: 'Nedensel çıkarımdaki sorunu yanlış adlandırma' }))),
         adim: [{ b: '1. Veri nasıl toplanmış?', h: s.tur === 'deney' ? 'Gruplar kurayla belirlenmiş: deneysel veri.' : 'Kimse kurayla bir gruba atanmamış: gözlemsel veri.' }, { b: '2. Sonuç', h: `<span class="hl">${di}</span>. ${s.d}` }],
         olcer: 'Korelasyonun nedensellik sayılamayacağı durumları adlandırabilme.' };
     }
     const yanlis = s.tur === 'deney' ? HABER_YANLIS_DENEY : HABER_YANLIS;
-    return { konu: 'haber', kok: kok + '<p>Bu başlıkla ilgili en doğru değerlendirme hangisidir?</p>',
+    return { konu: 'haber', kok: kok + '<p>Bu iddiayla ilgili en doğru değerlendirme hangisidir?</p>',
       secenek: E.opts({ t: s.d, n: 'Doğru.' }, shuffle(yanlis)),
       adim: [{ b: '1. Veri nasıl toplanmış?', h: s.tur === 'deney' ? 'Katılımcılar kurayla gruplara ayrılmış. Kura, grupları ortalamada her yönden benzer yapar.' : 'Kimse kurayla bir gruba atanmamış; gözlemsel veri. Korelasyon başka nedenlerden doğabilir.' }, { b: '2. Olası açıklamalar', h: 'Ortak neden, ters yönlü nedensellik, seçilim yanlılığı, ortak trend.' }, { b: '3. Sonuç', h: `<span class="hl">${s.d}</span>` }],
       olcer: 'Gözlemsel veride korelasyonun nedensellik sayılamayacağını gündelik bir örnekte gösterebilme.' };
-  };
-
-  /* ================= KALINTI GRAFİKLERİNİ OKUMA ================= */
-  const KAL_AD = ['Belirgin bir sorun yok', 'Değişen varyans', 'Doğrusal olmayan ilişki (yanlış fonksiyonel biçim)', 'Aykırı gözlem'];
-  const KAL_NEDEN = ['Kalıntılar sıfır çevresinde her yerde benzer genişlikte ve kalıpsız.', 'Kalıntıların yayılımı X boyunca değişiyor (huni biçimi).', 'Kalıntılar sistematik bir eğri çiziyor: bir bölgede hep artı, başka bölgede hep eksi.', 'Bir nokta ötekilerden çok uzakta; geri kalanı düzgün.'];
-  const kalVeri = tip => {
-    const pts = []; const ters = Math.random() < 0.3; const kav = Math.random() < 0.5 ? 1 : -1;
-    for (let i = 0; i < 36; i++) {
-      const x = 1 + Math.random() * 9; const z = (Math.random() + Math.random() + Math.random() - 1.5) * 1.6; let e;
-      if (tip === 1) e = z * (0.08 + 0.5 * (ters ? 10 - x : x)); else if (tip === 2) e = kav * (0.28 * (x - 5.5) ** 2 - 1.9) + z * 0.4; else e = z * 0.9;
-      pts.push([x, Math.max(-4.8, Math.min(4.8, e))]);
-    }
-    if (tip === 3) pts[0] = [rnd(2 + Math.random() * 6, 2), pick([4.6, -4.6])];
-    return pts;
-  };
-  G.kalinti = function () {
-    const sira = shuffle([0, 1, 2, 3]); const H = ['A', 'B', 'C', 'D'];
-    const ctx = pick([['Hane geliri', 'Gıda harcaması'], ['Firma büyüklüğü', 'Kâr'], ['Deneyim', 'Ücret'], ['Kart limiti', 'Kart harcaması'], ['Piyasa getirisi', 'Hisse getirisi'], ['Konut büyüklüğü', 'Kira'], ['Reklam harcaması', 'Satış'], ['Kişi başına gelir', 'Yaşam süresi']]);
-    const sek = sira.map(t => ({ xmin: 0, xmax: 10, ymin: -5, ymax: 5, gx: 2, gy: 2.5, pts: kalVeri(t), line: { b0: 0, b1: 0 }, lineKind: 'sifir', ySayiYok: true, r: 3.5, yukseklik: 200, xlab: 'X', aria: 'Kalıntı grafiği' }));
-    const kutu = `<div class="ikili">${H.map((h, i) => `<div><b>${h}</b>${sekil(i)}</div>`).join('')}</div>`;
-    const giris = `<p>Dört ayrı veri setinde ${low(ctx[1])}, ${low(ctx[0])} ile basit regresyonla açıklanmış; kalıntılar (û) açıklayıcı değişkene karşı çizilmiştir.</p>${kutu}`;
-    const neden = i => `${H[i]}: ${low(KAL_AD[sira[i]])}. ${KAL_NEDEN[sira[i]]}`;
-    const adim = [{ b: '1. Ortalamaya bakın', h: 'Kalıntılar sıfır çizgisi çevresinde dengeli mi, yoksa bir eğri mi çiziyor?' }, { b: '2. Genişliğe bakın', h: 'Sol, orta ve sağda dikey yayılım aynı mı?' }, { b: '3. Tek tek noktalara bakın', h: 'Ötekilerden çok uzak tek bir nokta var mı?' }, { b: '4. Sonuç', h: H.map((_, i) => neden(i)).join('<br>') }];
-    if (Math.random() < 0.55) {
-      const hedef = rint(0, 3); const di = sira.indexOf(hedef);
-      return { konu: 'kalinti', kok: giris + `<p>${['Hangi grafikte kalıntılar <b>belirgin bir sorun göstermiyor</b>?', 'Hangi grafik <b>değişen varyansa</b> işaret eder?', 'Hangi grafik <b>doğrusal olmayan bir ilişkiye</b> (yanlış fonksiyonel biçime) işaret eder?', 'Hangi grafikte <b>aykırı bir gözlem</b> var?'][hedef]}</p>`, sekiller: sek,
-        secenek: E.opts({ t: H[di], n: neden(di) }, [...H.filter((_, i) => i !== di).map(h => ({ t: h, n: neden(H.indexOf(h)), y: 'Kalıntı grafiğini yanlış okuma' })), { t: 'Hiçbiri; kalıntı grafiğinden bu anlaşılamaz.', n: 'Bu durum kalıntı grafiğinden okunur.', y: 'Kalıntı grafiğinin işlevini bilmeme' }]),
-        adim, olcer: 'Kalıntı grafiğinde ortalama, yayılım ve tek nokta kalıplarını birbirinden ayırabilme.' };
-    }
-    const RN4 = ['I', 'II', 'III', 'IV'];
-    const yaz = p => H.map((h, i) => `${h}–${RN4[p[i]]}`).join(', ');
-    const dogru = yaz(sira); const yanlis = new Set();
-    while (yanlis.size < 4) { const p = shuffle([0, 1, 2, 3]); const y = yaz(p); if (y !== dogru) yanlis.add(y); }
-    return { konu: 'kalinti', kok: giris + `<ol class="stmts">${KAL_AD.map((a, i) => `<li><b class="rn">${RN4[i]}.</b>${a}</li>`).join('')}</ol><p>Grafiklerle durumların doğru eşleştirmesi hangisidir?</p>`, sekiller: sek,
-      secenek: E.opts({ t: dogru, n: H.map((_, i) => neden(i)).join(' ') }, [...yanlis].map(t => ({ t, n: 'En az bir grafik yanlış eşleşmiş. ' + H.map((_, i) => neden(i)).join(' '), y: 'Kalıntı grafiğini yanlış okuma' }))),
-      adim, olcer: 'Kalıntı grafiğinde ortalama, yayılım ve tek nokta kalıplarını birbirinden ayırabilme.' };
   };
 
   /* ================= ARAŞTIRMA SORUSUNU MODELE ÇEVİRME ================= */
@@ -1327,7 +1426,14 @@
     { x: 'Piyasa getirisi', xb: 'yüzde puan', y: 'Hisse getirisi', yb: 'yüzde puan', s: 1, xl: false, yl: false, neden: 'Hisseler piyasayla birlikte hareket eder (pozitif beta).' },
     { x: 'İşsizlik oranı', xb: 'yüzde puan', y: 'Kredi gecikme oranı', yb: 'yüzde puan', s: 1, xl: false, yl: false, neden: 'İşini kaybedenler borcunu ödemekte zorlanır.' },
     { x: 'Konut büyüklüğü', xb: 'metrekare', y: 'Kira', yb: '₺', s: 1, xl: true, yl: true, neden: 'Büyük konutun kirası yüksektir.' },
-    { x: 'Çalışan sayısı', xb: 'kişi', y: 'Firma cirosu', yb: 'milyon ₺', s: 1, xl: true, yl: true, neden: 'Daha çok çalışan daha çok üretim demektir.' }
+    { x: 'Çalışan sayısı', xb: 'kişi', y: 'Firma cirosu', yb: 'milyon ₺', s: 1, xl: true, yl: true, neden: 'Daha çok çalışan daha çok üretim demektir.' },
+    { x: 'Merkeze uzaklık', xb: 'km', y: 'Konut fiyatı', yb: 'bin ₺', s: -1, xl: true, yl: true, neden: 'Merkezden uzaklaştıkça ulaşım zorlaşır, konuta ödenen fiyat düşer.' },
+    { x: 'Benzin fiyatı', xb: '₺', y: 'Aylık sürüş mesafesi', yb: 'km', s: -1, xl: true, yl: true, neden: 'Yakıt pahalanınca insanlar daha az araç kullanır.' },
+    { x: 'Aracın yaşı', xb: 'yıl', y: 'İkinci el fiyatı', yb: 'bin ₺', s: -1, xl: false, yl: true, neden: 'Araç eskidikçe değer kaybeder.' },
+    { x: 'Hane büyüklüğü', xb: 'kişi', y: 'Aylık gıda harcaması', yb: '₺', s: 1, xl: true, yl: true, neden: 'Kalabalık hane daha çok gıda tüketir.' },
+    { x: 'Şirketin borç oranı', xb: 'yüzde puan', y: 'Kredi faizi', yb: 'yüzde puan', s: 1, xl: false, yl: false, neden: 'Borcu yüksek şirket daha risklidir; bankalar daha yüksek faiz ister.' },
+    { x: 'Turist sayısı', xb: 'bin kişi', y: 'Otel geliri', yb: 'milyon ₺', s: 1, xl: true, yl: true, neden: 'Daha çok turist daha çok konaklama demektir.' },
+    { x: 'Çalışan eğitimine ayrılan süre', xb: 'saat', y: 'İşçi başına üretim', yb: 'adet', s: 1, xl: false, yl: true, neden: 'Eğitim çalışanın becerisini ve verimliliğini artırır.' }
   ];
   const BICIM = {
     dogrusal: { ad: 'doğrusal', eq: (y, x) => `${y} = β₀ + β₁ · ${x} + u`, soru: (c) => `${c.x} 1 ${c.xb} artınca ${low(c.y)} ortalama kaç ${c.yb} değişir?`, kural: 'Her iki taraf düzeyde: β₁, X’teki bir birimlik artışın Y’de yarattığı birim değişimdir.' },
@@ -1359,6 +1465,108 @@
       olcer: 'Model biçiminden katsayının hangi soruyu yanıtladığını çıkarabilme.' };
   };
 
+  /* ================= GRAFİK KARDEŞLERİ ================= */
+  // (a) İki saçılım: eğim ile R² ayrı şeylerdir
+  const IKI_CTX = [
+    { x: 'Hane geliri', xb: 'bin ₺', xr: [10, 60], y: 'Aylık kira harcaması', yb: 'bin ₺', g: ['İzmir', 'Konya'], b: 0.18, a: 2 },
+    { x: 'Reklam harcaması', xb: 'bin ₺', xr: [0, 100], y: 'Aylık satış', yb: 'bin adet', g: ['Gıda şirketi', 'Giyim şirketi'], b: 0.4, a: 10 },
+    { x: 'Piyasa getirisi', xb: 'yüzde', xr: [-10, 10], y: 'Hisse getirisi', yb: 'yüzde puan', g: ['Banka hissesi', 'Enerji hissesi'], b: 1, a: 0 },
+    { x: 'Çalışma süresi', xb: 'saat', xr: [0, 20], y: 'Sınav puanı', yb: 'puan', g: ['A şubesi', 'B şubesi'], b: 2, a: 40 },
+    { x: 'Deneyim', xb: 'yıl', xr: [0, 30], y: 'Aylık ücret', yb: 'bin ₺', g: ['Mühendisler', 'Öğretmenler'], b: 1.2, a: 30 },
+    { x: 'Mağaza alanı', xb: 'metrekare', xr: [100, 600], y: 'Aylık ciro', yb: 'bin ₺', g: ['AVM mağazaları', 'Cadde mağazaları'], b: 3, a: 200 }];
+  G.grafikiki = function () {
+    const c = pick(IKI_CTX); const n = rint(18, 30); const dik = rint(0, 1); const k = pick([1.8, 2.2, 2.6]); const yon = pick(['sacik', 'sacik', 'sik']);
+    const uret = (b, sd) => { const p = []; for (let i = 0; i < n; i++) { const x = c.xr[0] + (c.xr[1] - c.xr[0]) * Math.random(); p.push([rnd(x, 2), rnd(c.a + b * x + sd * E.normal(), 2)]); } return p; };
+    const sx = (c.xr[1] - c.xr[0]) / Math.sqrt(12); const bs = c.b; const sdDik = yon === 'sacik' ? k * bs * sx * 1.1 : bs * sx * 0.25, sdYat = yon === 'sacik' ? bs * sx * 0.25 : bs * sx * 1.1;
+    const P = [null, null]; P[dik] = uret(bs * k, sdDik); P[1 - dik] = uret(bs, sdYat);
+    const O = P.map(E.ols); if (!(O[dik].b1 > 1.4 * O[1 - dik].b1 && Math.abs(O[0].r2 - O[1].r2) > 0.25)) return G.grafikiki();
+    const tum = [...P[0], ...P[1]]; const ys = tum.map(p => p[1]); const gy = E.guzel(Math.min(...ys), Math.max(...ys), 5); const gx = E.guzel(c.xr[0], c.xr[1], 5);
+    const sek = P.map((p, i) => ({ xmin: gx.min, xmax: gx.max, gx: gx.step, ymin: gy.min, ymax: gy.max, gy: gy.step, pts: p, line: { b0: O[i].b0, b1: O[i].b1 }, xlab: `${c.x} (${c.xb})`, ylab: `${c.y} (${c.yb})`, r: 3.5, yukseklik: 220, aria: 'Saçılım ve regresyon doğrusu' }));
+    const eg = O[0].b1 > O[1].b1 ? 0 : 1, r2 = O[0].r2 > O[1].r2 ? 0 : 1; const G2 = c.g;
+    const cum = (e, r) => `${G2[e]} grubunda eğim daha büyük; R² ${G2[r]} grubunda daha yüksek.`;
+    const dogru = cum(eg, r2);
+    const yan = [[1 - eg, r2], [eg, 1 - r2], [1 - eg, 1 - r2]].map(([e, r]) => ({ t: cum(e, r), n: `Eğimi doğrunun dikliğinden (${G2[eg]} daha dik), R²’yi noktaların doğruya yakınlığından (${G2[r2]} daha sıkı) okuyun.`, y: 'Eğim ile R²’yi karıştırma' }));
+    yan.push({ t: 'Eğimi büyük olan grupta R² de mutlaka daha yüksektir.', n: 'Eğim ilişkinin dikliğini, R² noktaların doğruya yakınlığını ölçer; ikisi farklı şeylerdir.', y: 'Eğim ile R²’yi karıştırma' });
+    yan.push({ t: 'Eksenler aynı olduğu için iki grubun eğimi ve R²’si eşittir.', n: 'Eksenlerin aynı olması karşılaştırmayı kolaylaştırır, değerleri eşitlemez.', y: 'Grafiği okumama' });
+    return { konu: 'grafik', kok: `<p>İki ayrı grupta ${low(c.y)} ile ${low(c.x)} arasındaki ilişki aynı eksenlerle çizilmiştir.</p><div class="ikili"><div><b>${G2[0]}</b>${sekil(0)}</div><div><b>${G2[1]}</b>${sekil(1)}</div></div><p>Hangisi doğrudur?</p>`, sekiller: sek,
+      secenek: E.opts({ t: dogru, n: `Eğimler: ${G2[0]} ${f(O[0].b1, 3)}, ${G2[1]} ${f(O[1].b1, 3)}. R²: ${G2[0]} ${fd(O[0].r2, 2)}, ${G2[1]} ${fd(O[1].r2, 2)}.` }, yan),
+      adim: [{ b: '1. Eğim', h: `Doğrunun dikliği: ${G2[eg]} daha dik (${f(O[eg].b1, 3)} ile ${f(O[1 - eg].b1, 3)}).` }, { b: '2. R²', h: `Noktaların doğru çevresinde ne kadar sıkı toplandığı: ${G2[r2]} daha sıkı (R² ${fd(O[r2].r2, 2)} ile ${fd(O[1 - r2].r2, 2)}).` }, { b: '3. Ders', h: 'Eğim “X bir birim artınca Y ne kadar değişir” sorusunu, R² “Y’deki değişkenliğin ne kadarı açıklanıyor” sorusunu yanıtlar. Dik ama dağınık bir ilişki de, yatık ama sıkı bir ilişki de olabilir.' }],
+      olcer: 'Eğim ile R²’nin farklı şeyleri ölçtüğünü grafikte görebilme.' };
+  };
+  // (b) Dört saçılım, korelasyon eşleştirme
+  function korVeri(r, n, egri) {
+    for (let t = 0; t < 200; t++) {
+      const xs = [], ys = []; for (let i = 0; i < n; i++) { const x = E.normal(); xs.push(x); ys.push(egri ? x * x + 0.35 * E.normal() : r * x + Math.sqrt(1 - r * r) * E.normal()); }
+      const o = E.ols(xs.map((x, i) => [x, ys[i]])); if (Math.abs(o.r - r) < 0.06) return xs.map((x, i) => [x, ys[i]]);
+    }
+    return null;
+  }
+  G.grafikkor = function () {
+    const egri = Math.random() < 0.35; const havuz = egri ? [-0.9, -0.5, 0.5, 0.9] : [-0.9, -0.6, -0.3, 0, 0.3, 0.6, 0.9];
+    let rs = sample(havuz, egri ? 3 : 4); if (egri) rs = shuffle([...rs, 0]); const ei = egri ? rs.indexOf(0) : -1; const n = rint(30, 45);
+    const P = rs.map((r, i) => korVeri(r, n, i === ei)); if (P.some(p => !p)) return G.grafikkor();
+    const sek = P.map(p => { const ax = eksenSac(p); const xs = p.map(q => q[0]); const g = E.guzel(Math.min(...xs), Math.max(...xs), 4); return Object.assign({ xmin: g.min, xmax: g.max, gx: g.step, pts: p, r: 3, yukseklik: 170, ySayiYok: true, xlab: 'X', aria: 'Saçılım' }, ax); });
+    const fr = r => r === 0 ? '0' : fd(r, 1);
+    if (Math.random() < 0.5) {
+      const yaz = p => H4.map((h, i) => `${h}: ${fr(p[i])}`).join('; '); const dogru = yaz(rs); const yanlis = new Set();
+      while (yanlis.size < 4) { const p = shuffle(rs.slice()); const y = yaz(p); if (y !== dogru) yanlis.add(y); }
+      return { konu: 'grafik', kok: `<p>Dört saçılım ve dört korelasyon katsayısı (r) verilmiştir: ${shuffle(rs.slice()).map(fr).join(', ')}.</p>${dortlu()}<p>Doğru eşleştirme hangisidir?</p>`, sekiller: sek,
+        secenek: E.opts({ t: dogru, n: 'İşaret eğilimin yönünden, büyüklük noktaların bir doğru çevresinde ne kadar sıkı toplandığından okunur.' }, [...yanlis].map(t => ({ t, n: 'En az bir saçılım yanlış eşleşmiş.' + (egri ? ` ${H4[ei]} grafiğinde güçlü ama U biçimli bir ilişki var; r yalnız doğrusal ilişkiyi ölçtüğü için sıfıra yakındır.` : ''), y: 'Korelasyonu saçılımdan okuyamama' }))),
+        adim: [{ b: '1. İşaret', h: 'Sağa doğru yükselen bulut artı, alçalan eksi korelasyondur.' }, { b: '2. Büyüklük', h: 'Noktalar bir doğruya ne kadar yakınsa |r| o kadar büyüktür. Doğrunun dikliği r’yi belirlemez.' }, ...(egri ? [{ b: '3. Tuzak', h: `${H4[ei]}: noktalar bir eğri üzerinde sıkı toplanmış ama ilişki doğrusal değil; r ≈ 0.` }] : []), { b: 'Sonuç', h: `<span class="hl">${dogru}</span>` }],
+        olcer: 'Korelasyon katsayısının işaretini ve büyüklüğünü saçılımdan okuyabilme.' };
+    }
+    const hedef = egri && Math.random() < 0.5 ? ei : rint(0, 3);
+    const soru = hedef === ei ? 'Hangi grafikte iki değişken arasında <b>güçlü bir ilişki olduğu hâlde</b> korelasyon katsayısı sıfıra yakındır?' : `Hangi grafikte korelasyon katsayısı yaklaşık <b>${fr(rs[hedef])}</b> olabilir?`;
+    return { konu: 'grafik', kok: `<p>Dört saçılım verilmiştir.</p>${dortlu()}<p>${soru}</p>`, sekiller: sek,
+      secenek: E.opts({ t: H4[hedef], n: hedef === ei ? 'Noktalar bir eğri üzerinde sıkı ama r yalnız doğrusal ilişkiyi ölçer.' : 'İşaret ve sıkılık bu değerle uyumlu.' }, [...H4.filter((_, i) => i !== hedef).map(h => ({ t: h, n: `${h} grafiğinde r yaklaşık ${fr(rs[H4.indexOf(h)])}${H4.indexOf(h) === ei ? ' (U biçimli ilişki)' : ''}.`, y: 'Korelasyonu saçılımdan okuyamama' })), { t: 'Grafikten korelasyon okunamaz; hesap gerekir.', n: 'Kesin değer için hesap gerekir ama işaret ve yaklaşık büyüklük saçılımdan okunur.', y: 'Saçılımın bilgisini küçümseme' }]),
+      adim: [{ b: '1. İşaret ve sıkılık', h: H4.map((h, i) => `${h}: r ≈ ${fr(rs[i])}${i === ei ? ' (U biçimli)' : ''}`).join('<br>') }, { b: 'Sonuç', h: `<span class="hl">${H4[hedef]}</span>` }],
+      olcer: 'Korelasyon katsayısının işaretini ve büyüklüğünü saçılımdan okuyabilme.' };
+  };
+  // (c) Bir gözlem eklenince doğru ne olur?
+  G.grafiknokta = function () {
+    const g = pick(GCTX.filter(c => c.k.includes(1))); const v = grafikVeri(Object.assign({}, g, { k: [1] })); if (!v) return G.grafiknokta();
+    const o = v.o; const yer = pick(['ortaust', 'ortaalt', 'sagust', 'sagalt', 'solust', 'solalt']);
+    const xn = yer.startsWith('orta') ? o.mx : yer.startsWith('sag') ? g.xmax - g.gx * 0.5 : g.gx * 0.5;
+    const yl = o.b0 + o.b1 * xn; const yn = yl + (yer.endsWith('ust') ? 1 : -1) * g.gy * pick([2, 2.5, 3]);
+    if (yn < 0 || yn > g.ymax) return G.grafiknokta();
+    const o2 = E.ols([...v.pts, [xn, yn]]); if (Math.sign(o2.b1) !== Math.sign(o.b1)) return G.grafiknokta();
+    const degis = Math.abs(o2.b1 - o.b1) < 1e-9 ? 0 : o2.b1 > o.b1 ? 1 : -1; if (degis !== 0 && Math.abs(o2.b1 - o.b1) < 0.08 * o.b1) return G.grafiknokta();
+    const SEC = { s0u: 'Eğim değişmez; doğru yukarı kayar.', s0a: 'Eğim değişmez; doğru aşağı kayar.', s1: 'Eğim artar: doğru yeni noktaya doğru dikleşir.', sm1: 'Eğim azalır: doğru yeni noktaya doğru yatıklaşır.', hic: 'Hiçbir şey değişmez; tek bir gözlem sıradan en küçük kareler doğrusunu etkilemez.' };
+    const dk = degis === 0 ? (yn > yl ? 's0u' : 's0a') : degis > 0 ? 's1' : 'sm1';
+    const NE = { s0u: 'Nokta X̄ üzerinde: (X − X̄) = 0 olduğundan eğime katkısı yok; yalnız Ȳ’yi yükseltir.', s0a: 'Nokta X̄ üzerinde: eğime katkısı yok; yalnız Ȳ’yi düşürür.', s1: 'Nokta X̄’den uzakta ve doğrunun ' + (xn > o.mx ? 'üstünde, sağda' : 'altında, solda') + ': doğruyu kendine çekip dikleştirir.', sm1: 'Nokta X̄’den uzakta ve doğrunun ' + (xn > o.mx ? 'altında, sağda' : 'üstünde, solda') + ': doğruyu kendine çekip yatıklaştırır.', hic: 'Her gözlem doğruyu etkiler; X̄’den uzak olanlar daha çok etkiler.' };
+    const sek = [gsek(g, v, { line: { b0: o.b0, b1: o.b1 }, marks: [{ x: xn, y: yn, cls: 'aykiri', r: 7, t: 'Yeni' }] })];
+    return { konu: 'grafik', kok: `<p>Grafikte ${low(g.x)} ile ${low(g.y)} gözlemleri ve tahmin edilen doğru verilmiştir. Veri setine kırmızı ile gösterilen <b>yeni bir gözlem</b> ekleniyor${yer.startsWith('orta') ? ` (yeni gözlemin ${low(g.x)} değeri tam olarak X̄ = ${f(o.mx, 2)})` : ''}.</p>${sekil(0)}${lejant([['nokta', 'Mevcut gözlemler'], ['aykiri', 'Eklenen gözlem'], ['dogru', 'Mevcut doğru']])}<p>Model yeniden tahmin edilince ne olur?</p>`, sekiller: sek,
+      secenek: E.opts({ t: SEC[dk], n: NE[dk] }, Object.keys(SEC).filter(k => k !== dk).map(k => ({ t: SEC[k], n: `${NE[dk]} Yeni eğim ${f(o2.b1, 4)}, eski eğim ${f(o.b1, 4)}.`, y: 'Bir gözlemin doğruya etkisini kestirememe' }))),
+      adim: [{ b: '1. Eğim formülü', h: '<span class="f">β̂₁ = Σ(X − X̄)(Y − Ȳ) / Σ(X − X̄)²</span>: her gözlemin ağırlığı (X − X̄) uzaklığıyla orantılıdır.' }, { b: '2. Yeni nokta', h: NE[dk] }, { b: '3. Sayılar', h: `Eski: ${E.B1} = ${f(o.b1, 4)}, ${E.B0} = ${f(o.b0, 3)}. Yeni: ${E.B1} = ${f(o2.b1, 4)}, ${E.B0} = ${f(o2.b0, 3)}.` }],
+      olcer: 'Bir gözlemin konumuna göre doğruyu nasıl etkilediğini kestirebilme.' };
+  };
+
+  /* ================= ÖTELEME: SABİT EKLEMEK ================= */
+  G.oteleme = function () {
+    const c = pick(E.CTX); const m = model(c, { sabit: true }); const yMi = Math.random() < 0.5; const r2 = pick([0.38, 0.47, 0.56, 0.68, 0.81]);
+    const M = Math.abs(m.b0) + Math.abs(m.b1) * (c.xr[1] / m.kx); const cy = Math.pow(10, Math.floor(Math.log10(M || 1)) - 1) * pick([1, 2, 5]); const cx = rnd(c.xr[2] / m.kx * pick([1, 2, 5]), 6);
+    const ekle = pick([1, -1]);
+    if (Math.abs(Math.abs(m.b1) - 1) < 1e-9 || Math.abs(Math.abs(m.b1 * cx) - cx) < 1e-9) return G.oteleme(); // eğim ±1 iken seçenekler çakışıyor
+    const nb0 = yMi ? m.b0 + ekle * cy : m.b0 - ekle * m.b1 * cx;
+    const sec = (b1, b0, r) => `${E.B1} = ${k6(b1)}, ${E.B0} = ${k6(b0)}, R² = ${fd(r, 2)}`;
+    const ne = yMi ? `her gözlemin ${low(m.y)} değerine ${ekle > 0 ? `${f(cy)} ${m.uy} ekliyor` : `${f(cy)} ${m.uy} çıkarıyor`}` : `her gözlemin ${low(m.x)} değerine ${ekle > 0 ? `${f(cx)} ${m.ux} ekliyor` : `${f(cx)} ${m.ux} çıkarıyor`}`;
+    const yan = yMi ? [
+      { t: sec(m.b1 + ekle * cy, m.b0, r2), n: 'Y’ye sabit eklemek eğimi değiştirmez; doğru yalnız dikey kayar.', y: 'Ötelemeyi eğime yansıtma' },
+      { t: sec(m.b1, m.b0, r2), n: 'Bütün Y değerleri kaydı; doğru da aynı miktarda kayar, sabit değişir.', y: 'Ötelemenin sabiti değiştirdiğini görmeme' },
+      { t: sec(m.b1, m.b0 - ekle * cy, r2), n: 'Yön ters: Y’ye eklenen miktar sabite de eklenir.', y: 'Öteleme yönünü ters kurma' },
+      { t: sec(m.b1, nb0, rnd(r2 > 0.5 ? r2 - 0.2 : r2 + 0.2, 2)), n: 'Kayma sapmaları değiştirmez; AKT, KKT ve TKT aynı kalır, R² de.', y: 'R²’nin ötelemeyle değiştiğini sanma' }]
+      : [
+      { t: sec(m.b1, m.b0, r2), n: `X kayınca doğrunun dikey ekseni kestiği nokta değişir: yeni sabit = β̂₀ − β̂₁ · (${ekle > 0 ? '+' : '−'}${f(cx)}).`, y: 'X ötelemesinin sabiti değiştirdiğini görmeme' },
+      { t: sec(m.b1, m.b0 + ekle * m.b1 * cx, r2), n: 'Yön ters: X artınca aynı Ŷ için sabit β̂₁ · c kadar azalmalı.', y: 'Öteleme yönünü ters kurma' },
+      { t: sec(m.b1, m.b0 + ekle * cx, r2), n: 'Sabit, X’e eklenen sayı kadar değil, β̂₁ · c kadar değişir.', y: 'X ötelemesini doğrudan sabite ekleme' },
+      { t: sec(m.b1 * 2, nb0, r2), n: 'Eğim, X’teki bir birimlik değişimin etkisidir; X’in hepsine aynı sayıyı eklemek bunu değiştirmez.', y: 'Ötelemeyi eğime yansıtma' }];
+    const yedek = () => ({ t: sec(m.b1 * pick([0.5, 1.5, 3]), nb0, r2), n: 'Eğim ötelemeyle değişmez.', y: 'Ötelemeyi eğime yansıtma' });
+    return { konu: 'birim', kok: `<p>${up(m.cer.t)} kullanılarak aşağıdaki model tahmin edilmiş ve R² = ${fd(r2, 2)} bulunmuştur.</p>${modelKutusu(m, m.b0, m.b1)}<p>Araştırmacı ${ne} ve modeli yeniden tahmin ediyor. Yeni sonuçlar hangisidir?</p>`,
+      secenek: E.opts({ t: sec(m.b1, nb0, r2), n: yMi ? 'Y’nin tamamı kayınca doğru da aynı miktarda kayar: sabit değişir, eğim ve R² aynı kalır.' : 'X’in tamamı kayınca doğru yatay kayar: sabit β̂₁ · c kadar değişir, eğim ve R² aynı kalır.' }, yan, yedek),
+      adim: [{ b: '1. Sapmalar', h: `Her gözleme aynı sayı eklenince ortalama da o kadar değişir; (${yMi ? 'Y − Ȳ' : 'X − X̄'}) sapmaları aynı kalır.` }, { b: '2. Eğim ve R²', h: 'Eğim ve R² yalnız sapmalardan hesaplanır: ikisi de değişmez.' }, { b: '3. Sabit', h: yMi ? `<span class="f">yeni β̂₀ = ${k6(m.b0)} ${ekle > 0 ? '+' : '−'} ${f(cy)} = <span class="hl">${k6(nb0)}</span></span>` : `<span class="f">yeni β̂₀ = Ȳ − β̂₁ · (X̄ ${ekle > 0 ? '+' : '−'} ${f(cx)}) = ${k6(m.b0)} ${ekle > 0 ? '−' : '+'} ${k6(Math.abs(m.b1))} · ${f(cx)} = <span class="hl">${k6(nb0)}</span></span>` }],
+      olcer: 'Bir değişkene sabit eklemenin yalnız sabit terimi değiştirdiğini görebilme.' };
+  };
+
   /* ================= kayıt ================= */
   const KONU = {
     veri: 'Veri türleri', kavram: 'Temel kavramlar', tanim: 'Ekonometri, regresyon ve korelasyon', varsayim: 'Basit regresyon varsayımları',
@@ -1371,7 +1579,8 @@
   };
   const GEN = {
     veri: G.veri, kavram: G.kavram, tanim: G.tanim, varsayim: G.varsayim, ols: G.ols, r2: G.r2, cikti: G.cikti, kovkor: () => Math.random() < 0.25 ? G.kovolcek() : G.kovkor(),
-    hesap: () => Math.random() < 0.3 ? G.tablooku() : G.hesap(), yorum: G.yorum, tahmin: G.tahmin, birim: G.birim, grafik: G.grafik, kareler: G.kareler,
+    hesap: () => Math.random() < 0.3 ? G.tablooku() : G.hesap(), yorum: G.yorum, tahmin: G.tahmin, birim: () => Math.random() < 0.4 ? G.oteleme() : G.birim(),
+    grafik: () => { const v = Math.random(); return v < 0.5 ? G.grafik() : v < 0.68 ? G.grafikiki() : v < 0.84 ? G.grafikkor() : G.grafiknokta(); }, kareler: G.kareler,
     log: G.log, coklu: G.coklu, coklud: () => Math.random() < 0.2 ? G.cokludsonuc() : G.coklud(), ihmal: G.ihmal, dv: G.dv, gm: G.gm, ilgisiz: G.ilgisiz, dy: G.dy,
     nitel: G.nitel, tahminci: G.tahminci, r2ek: G.r2ek, hata: G.hata, kukla: G.kukla,
     hatabul: G.hatabul, haber: G.haber, kalinti: G.kalinti, modelkur: G.modelkur
